@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quietwill · One calm plan for your legacy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #0f0f10;
+      --surface-2: #141416;
+      --surface-3: #19191c;
+      --border: #222226;
+      --border-soft: #1a1a1e;
+      --text: #f5f5f5;
+      --muted: #8b8b92;
+      --dim: #5e5e66;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --green-b: rgba(52, 211, 153, 0.28);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.12);
+      --blue-b: rgba(96, 165, 250, 0.28);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.12);
+      --amber-b: rgba(245, 185, 66, 0.28);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.12);
+      --violet-b: rgba(167, 139, 250, 0.28);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --red-b: rgba(248, 113, 113, 0.30);
+      --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Animated subtle contour wave background */
+    .wave-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.36;
+      overflow: hidden;
+    }
+    .wave-bg svg {
+      position: absolute;
+      width: 140%;
+      left: -20%;
+      top: 180px;
+      height: 520px;
+      animation: driftWave 18s ease-in-out infinite alternate;
+    }
+    @keyframes driftWave {
+      0% { transform: translateX(-2%) translateY(0px); }
+      100% { transform: translateX(2%) translateY(-14px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Floating pill top navbar (exact financetek style) */
+    .nav-wrap {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      padding: 0 20px;
+      margin-top: 14px;
+    }
+    .nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      height: 60px;
+      background: rgba(15, 15, 17, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0 12px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.04em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 15px;
+    }
+    .brand-mark i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: #fff;
+    }
+    .brand-mark i:nth-child(1) { height: 7px; opacity: 0.45; }
+    .brand-mark i:nth-child(2) { height: 11px; opacity: 0.72; }
+    .brand-mark i:nth-child(3) { height: 15px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: #3a3a42; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-white {
+      background: #f5f5f5;
+      color: #080808;
+      border-color: #f5f5f5;
+    }
+    .btn-white:hover { background: #ffffff; border-color: #ffffff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: var(--red-b);
+      color: var(--red);
+    }
+    .btn-danger:hover { border-color: var(--red); }
+
+    /* Hero section */
+    .hero {
+      text-align: center;
+      padding: 74px 0 46px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(20, 20, 22, 0.9);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: #d4d4d8;
+      margin-bottom: 24px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+      70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .hero h1 {
+      margin: 0 auto 18px;
+      max-width: 760px;
+      font-size: clamp(40px, 6.2vw, 72px);
+      line-height: 1.04;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #fff;
+    }
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 560px;
+      font-size: 16.5px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .hero-checks {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .hero-checks span { display: inline-flex; align-items: center; gap: 6px; }
+    .chk { color: var(--green); font-weight: 700; }
+
+    /* Interactive App Dashboard Frame (exact financetek screenshot 2 layout) */
+    .app-shell {
+      background: #0d0d0e;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      margin-bottom: 28px;
+    }
+    .shell-chrome {
+      height: 40px;
+      background: #0a0a0b;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .win-dots { display: flex; gap: 7px; }
+    .win-dots i { width: 10px; height: 10px; border-radius: 999px; background: #27272a; display: block; }
+    .chrome-url {
+      background: #141416;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #a1a1aa;
+    }
+    .chrome-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .app-body {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 540px;
+    }
+    .sidebar {
+      background: #0b0b0c;
+      border-right: 1px solid var(--border-soft);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sb-brand {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.04em;
+      padding: 0 10px 16px;
+      color: #fff;
+    }
+    .sb-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding: 4px 10px 6px;
+    }
+    .sb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+    .sb-item:hover { color: #fff; background: #131316; }
+    .sb-item.active {
+      color: #fff;
+      background: #17171a;
+      border-color: var(--border);
+    }
+    .sb-left { display: inline-flex; align-items: center; gap: 10px; }
+    .sb-lock { font-size: 11px; opacity: 0.45; }
+
+    .main-pane { padding: 24px 26px 28px; }
+    .pane-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .pane-head h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .pane-head p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg {
+      display: inline-flex;
+      background: #141416;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .seg button.active { background: #26262b; color: #fff; }
+
+    /* 4 KPI cards with mini animated sparklines */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .kpi-delta { font-weight: 600; font-size: 11.5px; }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 6px 0 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-size: 11px; color: var(--dim); }
+    .mini-viz { margin-top: 10px; height: 28px; display: flex; align-items: flex-end; gap: 4px; }
+    .mini-bar {
+      flex: 1;
+      border-radius: 3px;
+      background: #252529;
+      transition: height 0.5s ease, background 0.3s ease;
+    }
+    .mini-bar.live-green { background: var(--green); }
+    .mini-bar.live-amber { background: var(--amber); }
+    .mini-bar.live-blue { background: var(--blue); }
+    .mini-bar.live-red { background: var(--red); }
+
+    /* Animated dot matrix & spark curve */
+    .dot-matrix {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 3px;
+      margin-top: 10px;
+    }
+    .dot-matrix i {
+      display: block;
+      height: 3px;
+      border-radius: 2px;
+      background: #232328;
+    }
+    .dot-matrix i.on { background: var(--blue); animation: twinkle 2.4s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+    /* Middle 2-col row: Policy Leash & Chart + Heirs list */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+    .panel-sub { font-size: 11.5px; color: var(--muted); }
+    .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted); }
+    .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 99px; margin-right: 4px; }
+
+    /* Stacked allocation bar */
+    .alloc-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 99px;
+      overflow: hidden;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+    .alloc-bar span { display: block; height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    .heir-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+      gap: 10px;
+    }
+    .heir-row:last-child { border-bottom: 0; }
+    .heir-meta { display: flex; align-items: center; gap: 10px; }
+    .heir-ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 14px; font-weight: 700;
+    }
+    .heir-name { font-size: 13px; font-weight: 600; color: #fff; }
+    .heir-addr { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .heir-amt { text-align: right; }
+    .heir-amt strong { display: block; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .heir-amt small { font-size: 11px; color: var(--muted); }
+
+    /* Action bar inside dashboard */
+    .action-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Feature row (exact screenshot 3 style) */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 46px 0 88px;
+    }
+    .feat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .feat-ico {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center; margin-bottom: 16px; font-size: 17px;
+      border: 1px solid transparent;
+    }
+    .feat h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .feat p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Section heading */
+    .sec-head { text-align: center; margin-bottom: 40px; }
+    .eyebrow {
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+    .sec-head h2 {
+      margin: 0 auto 12px; max-width: 620px;
+      font-size: clamp(30px, 4.5vw, 48px); line-height: 1.08;
+      font-weight: 700; letter-spacing: -0.035em;
+    }
+    .sec-head p { margin: 0 auto; max-width: 520px; font-size: 15px; color: var(--muted); }
+
+    /* Bento Showcase (exact screenshot 4 style) */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      margin-bottom: 72px;
+    }
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .bento-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+    .bento-tag i { width: 6px; height: 6px; border-radius: 99px; display: inline-block; }
+    .bento-card h3 { margin: 0 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
+    .bento-card p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+    .bento-inner {
+      background: #0a0a0c;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .bento-right { display: grid; gap: 14px; }
+    .bento-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Animated amber progress bar */
+    .prog-track {
+      height: 8px;
+      border-radius: 99px;
+      background: #1f1f24;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d97706, #f5b942);
+      transition: width 0.5s ease;
+    }
+
+    /* Tables & Pills */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    th { font-size: 11px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .mono { font-family: var(--mono); word-break: break-all; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-3); color: #d4d4d8;
+      font-family: var(--mono);
+    }
+    .pill-green { color: var(--green); background: var(--green-soft); border-color: var(--green-b); }
+    .pill-amber { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-b); }
+    .pill-blue { color: var(--blue); background: var(--blue-soft); border-color: var(--blue-b); }
+    .pill-red { color: var(--red); background: var(--red-soft); border-color: var(--red-b); }
+
+    input[type="text"], input[type="number"] {
+      background: #0a0a0c;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      outline: 0;
+    }
+    input:focus { border-color: #4b4b55; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 90;
+      background: #141416; color: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 16px; font-size: 13px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+      display: none; max-width: 380px;
+    }
+    footer {
+      border-top: 1px solid var(--border-soft);
+      padding: 28px 0 42px;
+      color: var(--dim);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .mid-grid, .bento, .feat-grid, .app-body { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border-soft); }
+      .sb-brand, .sb-label { display: none; }
+      .nav-links { display: none; }
+    }
+
+    /* --- Additional financetek sections (v2) --- */
+    .marquee-wrap {
+      overflow: hidden;
+      width: 100%;
+      margin: 10px 0 88px;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 10px;
+      width: max-content;
+      animation: scrollMarquee 28s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .m-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .bento-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 56px;
+    }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 26px 0 88px;
+    }
+    .asset-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .asset-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      margin-right: 6px;
+    }
+    .asset-val { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 6px; }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 28px 0 22px;
+    }
+    .trust-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 92px;
+    }
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #d4d4d8;
+    }
+
+    /* Dual phone showcase */
+    .phone-sec {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 36px;
+      align-items: center;
+      margin: 24px 0 96px;
+    }
+    .phones-wrap {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .phone {
+      width: 224px;
+      background: #0b0b0c;
+      border: 2px solid #26262c;
+      border-radius: 34px;
+      padding: 14px 12px 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    }
+    .phone.tall { transform: translateY(-16px); }
+    .phone-notch {
+      width: 78px;
+      height: 18px;
+      background: #141418;
+      border: 1px solid #222228;
+      border-radius: 99px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .phone-card {
+      background: #131316;
+      border: 1px solid #222228;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .phone-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+    .phone-list { display: grid; gap: 14px; margin-top: 22px; }
+    .phone-feat { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #d4d4d8; }
+    .pf-ico {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 13px; color: #a1a1aa;
+    }
+
+    /* FAQ Accordion */
+    .faq-sec {
+      display: grid;
+      grid-template-columns: 0.9fr 1.2fr;
+      gap: 36px;
+      margin: 24px 0 84px;
+      align-items: start;
+    }
+    .faq-list { border-top: 1px solid var(--border-soft); }
+    .faq-item { border-bottom: 1px solid var(--border-soft); }
+    .faq-q {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 15.5px;
+      font-weight: 600;
+      padding: 20px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      gap: 16px;
+    }
+    .faq-icon {
+      width: 28px; height: 28px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: #d4d4d8; display: grid; place-items: center;
+      font-size: 16px; flex-shrink: 0; transition: transform 0.2s ease;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); color: #fff; }
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.26s ease, padding 0.26s ease;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 0 4px;
+    }
+    .faq-item.open .faq-a { max-height: 220px; padding: 0 4px 18px; }
+
+    /* Expanded Footer */
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 28px;
+      padding: 40px 0 28px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .footer-col a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 9px;
+    }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom {
+      border-top: 1px solid var(--border-soft);
+      padding: 18px 0 42px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    @media (max-width: 900px) {
+      .bento-2, .asset-grid, .trust-grid, .phone-sec, .faq-sec, .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .phones-wrap { flex-wrap: wrap; }
+      .phone.tall { transform: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wave-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 520" fill="none">
+      <path d="M-100 220 C240 120 480 340 820 200 C1100 90 1320 260 1560 180" stroke="#26262b" stroke-width="1.2"/>
+      <path d="M-100 260 C240 160 480 380 820 240 C1100 130 1320 300 1560 220" stroke="#212126" stroke-width="1.2"/>
+      <path d="M-100 300 C240 200 480 420 820 280 C1100 170 1320 340 1560 260" stroke="#1d1d22" stroke-width="1.2"/>
+      <path d="M-100 340 C240 240 480 460 820 320 C1100 210 1320 380 1560 300" stroke="#19191d" stroke-width="1.2"/>
+      <path d="M-100 380 C240 280 480 500 820 360 C1100 250 1320 420 1560 340" stroke="#16161a" stroke-width="1.2"/>
+    </svg>
+  </div>
+
+  <div class="nav-wrap">
+    <nav class="nav">
+      <a class="brand" href="#top">
+        quietwill
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+      </a>
+      <div class="nav-links">
+        <a href="/app">Live App</a>
+        <a href="#features">Features</a>
+        <a href="#policy">Policy</a>
+        <a href="#privacy">Privacy</a>
+      </div>
+      <a class="btn btn-white btn-sm" href="/app" style="padding:9px 16px;font-size:13px">Open the app</a>
+    </nav>
+  </div>
+
+  <div class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="pulse-dot"></span>
+        <span>Policy-gated · Heir-only · Never full custody</span>
+      </div>
+      <h1>One calm plan<br />for your legacy.</h1>
+      <p>A confidential inheritance agent on NEAR Intents. You sign the rules once, check in monthly, and payouts unlock only for listed heirs after a cancelable delay.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-white" href="/app">Open the app &#8599;</a>
+        <button class="btn" id="heroDemoBtn">Preview dashboard</button>
+      </div>
+      <div class="hero-checks">
+        <span><span class="chk">&#10003;</span> Hard heir allowlist</span>
+        <span><span class="chk">&#10003;</span> Cancelable timelock_ms</span>
+        <span><span class="chk">&#10003;</span> Instant owner freeze</span>
+      </div>
+    </section>
+
+    <!-- Live Interactive App Shell (exact financetek screenshot 2 layout) -->
+    <section class="app-shell" id="app">
+      <div class="shell-chrome">
+        <div class="win-dots"><i></i><i></i><i></i></div>
+        <div class="chrome-url">quietwill.local / NEAR Intents</div>
+        <div class="chrome-live"><span class="pulse-dot" style="width:6px;height:6px"></span><span id="chromeMode">Live demo · policy engine</span></div>
+      </div>
+
+      <div class="app-body">
+        <aside class="sidebar">
+          <div class="sb-brand">quietwill</div>
+          <div class="sb-label">Menu</div>
+          <button class="sb-item active" data-tab="overview">
+            <span class="sb-left">&#9638; Overview</span>
+          </button>
+          <button class="sb-item" data-tab="heirs">
+            <span class="sb-left">&#9673; Heir View</span>
+            <span class="sb-lock">&#128274;</span>
+          </button>
+          <button class="sb-item" data-tab="executions">
+            <span class="sb-left">&#9719; Timelock Queue</span>
+          </button>
+          <button class="sb-item" data-tab="audit">
+            <span class="sb-left">&#9776; Audit Log</span>
+          </button>
+        </aside>
+
+        <main class="main-pane">
+          <!-- TAB 1: OVERVIEW -->
+          <div id="tab-overview">
+            <div class="pane-head">
+              <div>
+                <h2 id="greetingTitle">Good morning</h2>
+                <p id="statusSub">Your confidential inheritance vault is protected by an owner-signed policy.</p>
+              </div>
+              <div class="head-actions">
+                <div class="seg">
+                  <button class="active">BSC</button>
+                  <button>NEAR</button>
+                </div>
+                <span id="freezePill" class="pill pill-green">ACTIVE</span>
+                <button class="btn btn-white btn-sm" id="checkInBtn">+ Check in</button>
+              </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div>
+                  <div class="kpi-top"><span>Confidential balance</span><span class="kpi-delta" style="color:var(--green)" id="kpiBalDelta">Shielded</span></div>
+                  <div class="kpi-val" id="kpiBal">$5,000</div>
+                  <div class="kpi-sub">BSC USDT · <span id="kpiHeirCount">2</span> listed heirs</div>
+                </div>
+                <div class="dot-matrix" id="dotMatrix"></div>
+              </div>
+
+              <div class="kpi">
+                <div>
+                  <div class="kpi-top"><span>Timelock delay</span><span class="kpi-delta" style="color:var(--amber)" id="kpiTlState">Armed</span></div>
+                  <div class="kpi-val" id="kpiTl">15s</div>
+                  <div class="kpi-sub">Cancelable waiting period</div>
+                </div>
+                <div class="mini-viz" id="tlBars"></div>
+              </div>
+
+              <div class="kpi">
+                <div>
+                  <div class="kpi-top"><span>Queued payouts</span><span class="kpi-delta" style="color:var(--violet)" id="kpiQueueDelta">0 active</span></div>
+                  <div class="kpi-val" id="kpiQueued">$0</div>
+                  <div class="kpi-sub" id="kpiQueuedSub">Waiting for check-in miss</div>
+                </div>
+                <svg viewBox="0 0 180 30" style="width:100%;height:28px;margin-top:8px">
+                  <path d="M2 22 Q20 8 38 18 T74 14 T110 20 T146 10 T178 18" fill="none" stroke="rgba(248,113,113,0.65)" stroke-width="1.6" stroke-dasharray="3 2" />
+                  <circle cx="176" cy="18" r="3" fill="#f87171" />
+                </svg>
+              </div>
+
+              <div class="kpi">
+                <div>
+                  <div class="kpi-top"><span>Blocked rogue txs</span><span class="kpi-delta" style="color:var(--green)">100%</span></div>
+                  <div class="kpi-val" id="kpiBlocked">0</div>
+                  <div class="kpi-sub">Allowlist hard-enforced</div>
+                </div>
+                <div class="mini-viz" id="blkBars"></div>
+              </div>
+            </div>
+
+            <!-- Middle 2-col: Policy Chart + Heirs -->
+            <div class="mid-grid">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">Protection timeline</div>
+                    <div class="panel-sub">Owner policy controls vs payout readiness</div>
+                  </div>
+                  <div class="legend">
+                    <span><i style="background:var(--green)"></i>Safe</span>
+                    <span><i style="background:#52525b"></i>Locked</span>
+                    <span><i style="background:var(--amber)"></i>Timelock</span>
+                  </div>
+                </div>
+                <svg viewBox="0 0 420 155" style="width:100%;height:155px;display:block">
+                  <g stroke="#1e1e23" stroke-dasharray="3 3" stroke-width="1">
+                    <line x1="0" y1="25" x2="420" y2="25"/>
+                    <line x1="0" y1="65" x2="420" y2="65"/>
+                    <line x1="0" y1="105" x2="420" y2="105"/>
+                    <line x1="0" y1="138" x2="420" y2="138"/>
+                  </g>
+                  <g>
+                    <rect x="26" y="70" width="16" height="68" rx="5" fill="#184d3c"/>
+                    <rect x="46" y="96" width="16" height="42" rx="5" fill="#2c2c31"/>
+                    <rect x="92" y="58" width="16" height="80" rx="5" fill="#1f634c"/>
+                    <rect x="112" y="92" width="16" height="46" rx="5" fill="#2c2c31"/>
+                    <rect x="158" y="64" width="16" height="74" rx="5" fill="#1f634c"/>
+                    <rect x="178" y="98" width="16" height="40" rx="5" fill="#2c2c31"/>
+                    <rect x="224" y="48" width="16" height="90" rx="5" fill="#27795e"/>
+                    <rect x="244" y="90" width="16" height="48" rx="5" fill="#2c2c31"/>
+                    <rect x="290" y="56" width="16" height="82" rx="5" fill="#27795e"/>
+                    <rect x="310" y="94" width="16" height="44" rx="5" fill="#2c2c31"/>
+                    <rect x="356" y="28" width="16" height="110" rx="5" fill="#34d399"/>
+                    <rect x="376" y="88" width="16" height="50" rx="5" fill="#52525b"/>
+                  </g>
+                  <path d="M44 102 C110 92 170 96 238 86 C300 78 335 72 372 48" fill="none" stroke="#f5b942" stroke-width="2"/>
+                  <circle cx="44" cy="102" r="3" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <circle cx="110" cy="94" r="3" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <circle cx="176" cy="94" r="3" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <circle cx="242" cy="86" r="3" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <circle cx="308" cy="76" r="3" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <circle cx="372" cy="48" r="4" fill="#f5b942" stroke="#080808" stroke-width="1.5"/>
+                  <g fill="#6b6b73" font-size="10" font-family="Plus Jakarta Sans, sans-serif">
+                    <text x="34" y="152">M1</text><text x="100" y="152">M2</text>
+                    <text x="166" y="152">M3</text><text x="232" y="152">M4</text>
+                    <text x="298" y="152">M5</text><text x="362" y="152" fill="#f5f5f5" font-weight="600">Now</text>
+                  </g>
+                </svg>
+
+                <div class="action-strip">
+                  <button class="btn btn-white btn-sm" id="triggerBtn">Simulate Miss &amp; Queue</button>
+                  <button class="btn btn-danger btn-sm" id="rogueBtn">Test Rogue Destination</button>
+                  <button class="btn btn-sm" id="freezeBtn">Freeze Agent</button>
+                  <button class="btn btn-sm" id="execBtn">Execute Due Payouts</button>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">Heirs</div>
+                    <div class="panel-sub" id="heirsSummary">2 listed · $5,000 protected</div>
+                  </div>
+                </div>
+                <div class="alloc-bar">
+                  <span style="width:60%;background:var(--green)"></span>
+                  <span style="width:40%;background:var(--blue)"></span>
+                </div>
+                <div id="heirsList"></div>
+                <div class="action-strip">
+                  <input id="depAmt" type="number" value="1000" min="1" style="width:100px;padding:6px 9px" />
+                  <button class="btn btn-sm" id="depBtn">+ Deposit USDT</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: HEIR PRIVATE VIEW -->
+          <div id="tab-heirs" class="hidden">
+            <div class="pane-head">
+              <div>
+                <h2>Heir private view</h2>
+                <p>Each heir authenticates and sees strictly their own share. Other heirs and total estate balance stay hidden.</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <input id="heirAddr" type="text" value="0x1111111111111111111111111111111111111111" style="flex:1;min-width:240px" />
+                <button class="btn btn-white btn-sm" id="lookupBtn">Check my share</button>
+                <button class="btn btn-sm" id="mmBtn">Use MetaMask</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                <button class="btn btn-sm" data-preset="0x1111111111111111111111111111111111111111">Alice (60%)</button>
+                <button class="btn btn-sm" data-preset="0x2222222222222222222222222222222222222222">Bob (40%)</button>
+                <button class="btn btn-danger btn-sm" data-preset="0x9999999999999999999999999999999999999999">Stranger (Denied)</button>
+              </div>
+              <div id="heirResult" class="bento-inner" style="color:var(--muted);font-size:13px">Click "Check my share" to test privacy isolation.</div>
+            </div>
+          </div>
+
+          <!-- TAB 3: TIMELOCK QUEUE -->
+          <div id="tab-executions" class="hidden">
+            <div class="pane-head">
+              <div>
+                <h2>Timelock queue</h2>
+                <p>Payouts wait for <span class="mono">timelock_ms</span> before release. Cancel any queued payout immediately during the countdown.</p>
+              </div>
+              <button class="btn btn-white btn-sm" id="execBtn2">Execute due payouts</button>
+            </div>
+            <div class="panel">
+              <table>
+                <thead><tr><th>ID</th><th>Heir</th><th>Share</th><th>Amount</th><th>Status</th><th>Timelock / Ref</th><th>Action</th></tr></thead>
+                <tbody id="execBody"><tr><td colspan="7" style="color:var(--muted)">No payouts queued yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 4: AUDIT LOG -->
+          <div id="tab-audit" class="hidden">
+            <div class="pane-head">
+              <div>
+                <h2>Policy audit log</h2>
+                <p>Deterministic SHA-256 policy hash: <span id="hashTxt" class="mono">-</span></p>
+              </div>
+            </div>
+            <div class="panel">
+              <table>
+                <thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead>
+                <tbody id="eventBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- 4 Feature Cards (exact screenshot 3 layout) -->
+    <section class="feat-grid" id="features">
+      <div class="feat">
+        <div class="feat-ico" style="background:var(--green-soft);color:var(--green);border-color:var(--green-b)">&#9670;</div>
+        <h3>Hard heir allowlist</h3>
+        <p>Payout destinations are locked to the owner-signed list. Any rogue transfer is blocked before signing.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ico" style="background:var(--blue-soft);color:var(--blue);border-color:var(--blue-b)">&#9919;</div>
+        <h3>Owner-only override</h3>
+        <p>Check in monthly, cancel queued payouts during the waiting window, or freeze the agent instantly.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ico" style="background:var(--amber-soft);color:var(--amber);border-color:var(--amber-b)">&#9719;</div>
+        <h3>Cancelable timelock</h3>
+        <p>Funds never leave the instant a check-in is missed. Every payout waits for timelock_ms first.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-ico" style="background:var(--violet-soft);color:var(--violet);border-color:var(--violet-b)">&#9635;</div>
+        <h3>Private heir views</h3>
+        <p>Heirs see strictly their own share and claim status, never sibling payouts or total estate size.</p>
+      </div>
+    </section>
+
+    <!-- Section Header -->
+    <div class="sec-head" id="policy">
+      <div class="eyebrow">Everything in one place</div>
+      <h2>Your legacy rules,<br />without the clutter.</h2>
+      <p>The policy safeguards you need for confidential estate planning, laid out so you can verify every constraint in seconds.</p>
+    </div>
+
+    <!-- Bento Showcase (exact screenshot 4 layout) -->
+    <section class="bento" id="privacy">
+      <div class="bento-card">
+        <div>
+          <div class="bento-tag"><i style="background:var(--blue)"></i>Payouts</div>
+          <h3>Payouts that stay on policy</h3>
+          <p>Queue exact integer shares for listed heirs with zero dust loss. Cancel or execute with full audit receipts.</p>
+        </div>
+        <div class="bento-inner">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border-soft);margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;color:var(--muted)">Protected balance</div>
+              <div style="font-size:26px;font-weight:700;letter-spacing:-0.03em" id="bentoBal">$5,000.00</div>
+              <div style="font-size:11px;color:var(--dim)">Confidential vault · BSC USDT</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted)">Rogue attempts blocked</div>
+              <div style="font-size:26px;font-weight:700;letter-spacing:-0.03em;color:var(--red)" id="bentoBlocked">0</div>
+              <div style="font-size:11px;color:var(--dim)">ALLOWLIST_VIOLATION</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Heir</th><th>Share</th><th>Status</th></tr></thead>
+            <tbody id="bentoHeirs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bento-right">
+        <div class="bento-card">
+          <div>
+            <div class="bento-tag"><i style="background:var(--green)"></i>Timelock</div>
+            <h3>Waiting period that keeps you safe</h3>
+            <p>A cancelable delay sits between every missed check-in and any outgoing payout.</p>
+          </div>
+          <div class="bento-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:14px">Timelock window</strong>
+              <span class="pill pill-amber" id="bentoTlPill">Armed</span>
+            </div>
+            <div style="margin-top:8px;font-size:22px;font-weight:700" id="bentoTlText">0s <span style="font-size:13px;font-weight:400;color:var(--muted)">of 15s elapsed</span></div>
+            <div class="prog-track"><div class="prog-fill" id="bentoProg" style="width:12%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+              <span id="bentoTlHint">Ready to simulate miss</span>
+              <span id="bentoTlPct">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-mini-row">
+          <div class="bento-card" style="padding:20px">
+            <div class="bento-tag"><i style="background:var(--violet)"></i>Policy Hash</div>
+            <h3 style="font-size:19px">Verified rules, one digest</h3>
+            <p style="margin-bottom:0" class="mono" id="bentoHash">-</p>
+          </div>
+          <div class="bento-card" style="padding:20px">
+            <div class="bento-tag"><i style="background:var(--amber)"></i>Deposit</div>
+            <h3 style="font-size:19px">Fund once with BSC USDT</h3>
+            <p style="margin-bottom:0" class="mono" id="bentoDep">-</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Subscriptions/Check-ins & Reports + Donut (screenshot 1) -->
+    <section class="bento-2">
+      <div class="bento-card">
+        <div>
+          <div class="bento-tag"><i style="background:#f472b6"></i>Check-ins</div>
+          <h3>Every check-in, before it expires</h3>
+          <p>Monthly cadence tracking, timelock buffer status, and one tap to prove you're still in control.</p>
+        </div>
+        <div class="bento-inner">
+          <table>
+            <thead><tr><th>Rule</th><th>Cadence</th><th>Window</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Owner check-in</strong><br /><span style="font-size:11px;color:var(--dim)">Policy vault · Passkey</span></td><td>Monthly</td><td class="mono">30 days</td></tr>
+              <tr><td><strong>Timelock delay</strong><br /><span style="font-size:11px;color:var(--dim)">Cancelable queue</span></td><td>Per trigger</td><td class="mono" id="repTl">15s demo</td></tr>
+              <tr><td><strong>Allocation split</strong><br /><span style="font-size:11px;color:var(--dim)">Zero-dust bps math</span></td><td>Fixed</td><td class="mono">60% / 40%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div>
+          <div class="bento-tag"><i style="background:#fb923c"></i>Allocation</div>
+          <h3>Splits you can actually verify</h3>
+          <p>Exact basis-point distribution locked in your policy hash. Zero dust lost and zero unauthorized recipients.</p>
+        </div>
+        <div class="bento-inner" style="display:flex;align-items:center;justify-content:space-around;gap:18px;flex-wrap:wrap">
+          <svg width="136" height="136" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#1e1e23" stroke-width="14"/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#34d399" stroke-width="14" stroke-dasharray="165.87 276.46" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#60a5fa" stroke-width="14" stroke-dasharray="110.58 276.46" stroke-dashoffset="-165.87" transform="rotate(-90 60 60)"/>
+            <text x="60" y="57" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">100%</text>
+            <text x="60" y="72" text-anchor="middle" fill="#8b8b92" font-size="9" font-family="Plus Jakarta Sans, sans-serif">allocated</text>
+          </svg>
+          <div style="display:grid;gap:10px;font-size:12.5px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--green)"></span><span>Alice (Spouse)</span><strong class="mono" style="margin-left:10px">60%</strong></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--blue)"></span><span>Bob (Sibling)</span><strong class="mono" style="margin-left:10px">40%</strong></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--red)"></span><span>Any unlisted address</span><strong class="mono" style="margin-left:10px;color:var(--red)">0%</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Infinite Pill Marquee (screenshot 2) -->
+    <div class="marquee-wrap" aria-label="Quietwill capabilities">
+      <div class="marquee-track">
+        <span class="m-pill">&#128274; Hard heir allowlist</span>
+        <span class="m-pill">&#9719; Cancelable timelock_ms</span>
+        <span class="m-pill">&#10052; Instant owner freeze</span>
+        <span class="m-pill">&#9919; Passkey-signed policy</span>
+        <span class="m-pill">&#128065; Per-heir private views</span>
+        <span class="m-pill">&#9878; Zero-dust integer splits</span>
+        <span class="m-pill">&#128737; TDX-ready architecture</span>
+        <span class="m-pill">&#128179; Confidential BSC USDT</span>
+        <span class="m-pill">&#128274; Hard heir allowlist</span>
+        <span class="m-pill">&#9719; Cancelable timelock_ms</span>
+        <span class="m-pill">&#10052; Instant owner freeze</span>
+        <span class="m-pill">&#9919; Passkey-signed policy</span>
+        <span class="m-pill">&#128065; Per-heir private views</span>
+        <span class="m-pill">&#9878; Zero-dust integer splits</span>
+        <span class="m-pill">&#128737; TDX-ready architecture</span>
+        <span class="m-pill">&#128179; Confidential BSC USDT</span>
+      </div>
+    </div>
+
+    <!-- Multi-Rail Asset Grid (screenshot 3) -->
+    <section>
+      <div class="eyebrow">Multi-rail design</div>
+      <h2 style="font-size:clamp(30px,4.4vw,46px);font-weight:700;letter-spacing:-0.035em;line-height:1.08;margin:0 0 12px;max-width:560px">One vault. Every<br />guardrail you need.</h2>
+      <p style="font-size:15px;color:var(--muted);max-width:520px;margin:0">Fund once from BNB Chain, enforce policy inside NEAR Intents, and release strictly to verified heirs.</p>
+      <div class="asset-grid">
+        <div class="asset-card">
+          <div><span class="asset-badge" style="background:var(--blue-soft);color:var(--blue)">BSC</span><span style="font-size:12px;color:var(--muted)">BNB Chain USDT</span></div>
+          <div class="asset-val" id="assetBal">$5,000</div>
+          <div style="font-size:12px;color:var(--dim)">Single origin deposit into confidential balance</div>
+        </div>
+        <div class="asset-card">
+          <div><span class="asset-badge" style="background:var(--violet-soft);color:var(--violet)">NEAR</span><span style="font-size:12px;color:var(--muted)">Agent API</span></div>
+          <div class="asset-val">Policy</div>
+          <div style="font-size:12px;color:var(--dim)">Grant says who acts; policy says what leaves</div>
+        </div>
+        <div class="asset-card">
+          <div><span class="asset-badge" style="background:var(--green-soft);color:var(--green)">Wait</span><span style="font-size:12px;color:var(--muted)">Cancelable</span></div>
+          <div class="asset-val">timelock</div>
+          <div style="font-size:12px;color:var(--dim)">Queued executions stay cancelable by owner</div>
+        </div>
+        <div class="asset-card">
+          <div><span class="asset-badge" style="background:var(--amber-soft);color:var(--amber)">Heir</span><span style="font-size:12px;color:var(--muted)">Isolated</span></div>
+          <div class="asset-val">Private</div>
+          <div style="font-size:12px;color:var(--dim)">Each heir sees only their own share</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Private by Design 3-Card Row (screenshot 4) -->
+    <section>
+      <div class="sec-head" style="margin-bottom:10px">
+        <div class="eyebrow">Private by design</div>
+        <h2>Your legacy stays<br />under your rules.</h2>
+        <p>The agent can never take full custody or send funds outside your signed heir list.</p>
+      </div>
+      <div class="trust-grid">
+        <div class="feat">
+          <div class="feat-ico" style="background:var(--green-soft);color:var(--green);border-color:var(--green-b)">&#128274;</div>
+          <h3>Confidential balance</h3>
+          <p>Estate totals and sibling allocations never sit exposed on a public explorer while you are alive.</p>
+        </div>
+        <div class="feat">
+          <div class="feat-ico" style="background:var(--blue-soft);color:var(--blue);border-color:var(--blue-b)">&#9881;</div>
+          <h3>Owner override always</h3>
+          <p>Reset check-in timers, cancel any queued payout during the waiting window, or freeze everything in one tap.</p>
+        </div>
+        <div class="feat">
+          <div class="feat-ico" style="background:var(--amber-soft);color:var(--amber);border-color:var(--amber-b)">&#128196;</div>
+          <h3>Honest verification</h3>
+          <p>Every rule is backed by 12 passing automated policy tests and deterministic SHA-256 policy digests.</p>
+        </div>
+      </div>
+      <div class="trust-bar">
+        <div class="trust-pill"><span style="color:var(--green)">&#128737;</span> No rogue transfers, no hidden custody, policy enforced before release.</div>
+      </div>
+    </section>
+
+    <!-- Dual Phone Mockups (screenshot 5) -->
+    <section class="phone-sec">
+      <div class="phones-wrap">
+        <div class="phone tall">
+          <div class="phone-notch">quietwill</div>
+          <div style="font-size:10px;color:var(--muted)">Good morning</div>
+          <div style="font-size:11px;color:var(--dim);margin-top:6px">Protected balance</div>
+          <div style="font-size:24px;font-weight:700;letter-spacing:-0.03em;margin-bottom:10px" id="phBal">$5,000.00</div>
+          <div class="phone-card">
+            <div class="phone-row"><span>Alice (Spouse)</span><span style="color:var(--green);font-weight:600">60%</span></div>
+            <div style="font-size:15px;font-weight:700;margin-top:4px">$3,000.00</div>
+          </div>
+          <div class="phone-card">
+            <div class="phone-row"><span>Bob (Sibling)</span><span style="color:var(--blue);font-weight:600">40%</span></div>
+            <div style="font-size:15px;font-weight:700;margin-top:4px">$2,000.00</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-size:9.5px;text-align:center;color:var(--muted)">
+            <div class="phone-card" style="padding:8px 4px;margin:0">Check in</div>
+            <div class="phone-card" style="padding:8px 4px;margin:0">Freeze</div>
+            <div class="phone-card" style="padding:8px 4px;margin:0">Queue</div>
+          </div>
+        </div>
+        <div class="phone">
+          <div class="phone-notch">quietwill</div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:2px">Timelock</div>
+          <div style="font-size:10.5px;color:var(--dim);margin-bottom:10px">Cancelable window</div>
+          <div class="phone-card">
+            <div class="phone-row"><span>Status</span><span class="pill pill-amber" style="font-size:9px;padding:1px 6px">Armed</span></div>
+            <div style="font-size:20px;font-weight:700;margin-top:6px">15s</div>
+            <div class="prog-track" style="height:6px"><div class="prog-fill" style="width:65%"></div></div>
+            <div class="phone-row"><span>Owner can cancel</span><span>100%</span></div>
+          </div>
+          <div class="phone-card">
+            <div class="phone-row"><span>Allowlist</span><span style="color:var(--green)">Active</span></div>
+            <div style="font-size:11px;color:#d4d4d8;margin-top:4px">Rogue destinations blocked</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="eyebrow">On your phone</div>
+        <h2 style="font-size:clamp(30px,4.2vw,44px);font-weight:700;letter-spacing:-0.035em;line-height:1.08;margin:0 0 14px">Check in from<br />anywhere in one tap.</h2>
+        <p style="font-size:15px;color:var(--muted);line-height:1.55;margin:0">Clean responsive layout so an owner can confirm a check-in or cancel a queued payout from their pocket before the waiting period ends.</p>
+        <div class="phone-list">
+          <div class="phone-feat"><span class="pf-ico">&#128241;</span> Works cleanly on laptop and mobile</div>
+          <div class="phone-feat"><span class="pf-ico">&#9919;</span> Heir lookup works straight from MetaMask</div>
+          <div class="phone-feat"><span class="pf-ico">&#9719;</span> Real-time timelock countdown &amp; cancel</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion (screenshot 6) -->
+    <section class="faq-sec" id="faq">
+      <div>
+        <div class="eyebrow">Questions</div>
+        <h2 style="font-size:clamp(30px,4.2vw,44px);font-weight:700;letter-spacing:-0.035em;line-height:1.08;margin:0 0 14px">Good to know.</h2>
+        <p style="font-size:14.5px;color:var(--muted);line-height:1.6;margin:0">Still curious? Click "Simulate Miss &amp; Queue" above and try canceling or looking up Alice, Bob, and Stranger in Heir View.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button class="faq-q" type="button"><span>Can the agent send money to anyone else?</span><span class="faq-icon">+</span></button>
+          <div class="faq-a">No. Every payout destination is checked against the owner-signed heir allowlist. Any unlisted address is immediately rejected with ALLOWLIST_VIOLATION and logged in the audit trail.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>What happens if I miss a check-in by mistake?</span><span class="faq-icon">+</span></button>
+          <div class="faq-a">Funds never move immediately. Missed check-ins only queue payouts into a cancelable timelock_ms waiting period where the owner can cancel or freeze everything.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>Can heirs see each other's shares or total balance?</span><span class="faq-icon">+</span></button>
+          <div class="faq-a">No. The /api/heir/:address endpoint scopes strictly to the authenticated caller, returning only their share percentage and claim status. Unlisted addresses receive ACCESS DENIED.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>What runs live vs locally right now?</span><span class="faq-icon">+</span></button>
+          <div class="faq-a">When NEAR_INTENTS_AGENT_API_KEY is configured in the backend .env, Quietwill targets the NEAR Intents Agent API. Without a key, it runs in clearly labeled local-policy-simulation mode with identical policy enforcement.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button"><span>Does the backend ever hold my private keys?</span><span class="faq-icon">+</span></button>
+          <div class="faq-a">No. The partner API key stays server-side only, and owner policies are signed by the owner wallet or passkey.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Footer (screenshot 7) -->
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" style="margin-bottom:10px">quietwill <span class="brand-mark"><i></i><i></i><i></i></span></a>
+        <p style="font-size:13.5px;color:var(--muted);max-width:300px;line-height:1.55;margin:8px 0 0">A confidential inheritance agent for NEAR Intents. The agent can act, but never go rogue.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/app">Open the app</a>
+        <a href="#features">Features</a>
+        <a href="#policy">Policy rules</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Trust</h4>
+        <a href="#privacy">Private by design</a>
+        <a href="#app" onclick="switchTab('audit')">Audit log</a>
+        <a href="#app" onclick="switchTab('heirs')">Heir isolation</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>&#169; 2026 Quietwill. MIT licensed.</div>
+      <div id="footerMode">local-policy-simulation · BNB Privacy Hackathon</div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let latest = null;
+    let blockedCount = 0;
+
+    function toast(msg, isErr) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "rgba(248,113,113,0.45)" : "#2c2c34";
+      el.style.color = isErr ? "#fecaca" : "#fff";
+      el.style.display = "block";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    // Seed animated dot matrix
+    const dm = document.getElementById("dotMatrix");
+    for (let i = 0; i < 48; i++) {
+      const cell = document.createElement("i");
+      if (i % 12 >= 8) { cell.className = "on"; cell.style.animationDelay = (i * 0.08) + "s"; }
+      dm.appendChild(cell);
+    }
+
+    function renderMiniBars(id, heights, activeIdx, cls) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = heights.map((h, i) =>
+        `<div class="mini-bar ${i >= activeIdx ? cls : ''}" style="height:${h}%"></div>`
+      ).join("");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".sb-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      ["overview", "heirs", "executions", "audit"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+    }
+
+    document.querySelectorAll(".sb-item").forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    function render(payload) {
+      latest = payload;
+      const s = payload.state;
+      const now = Date.now();
+      const queued = s.executions.filter((e) => e.status === "QUEUED");
+      const queuedTotal = queued.reduce((a, e) => a + Number(e.amountUsdt), 0);
+      const tlSec = Math.round(s.plan.timelockMs / 1000);
+
+      document.getElementById("chromeMode").textContent = "Live demo · " + payload.agent.mode;
+      document.getElementById("footerMode").textContent = payload.agent.mode + " · MIT";
+
+      const fp = document.getElementById("freezePill");
+      fp.textContent = s.frozen ? "FROZEN" : "ACTIVE";
+      fp.className = s.frozen ? "pill pill-red" : "pill pill-green";
+      document.getElementById("freezeBtn").textContent = s.frozen ? "Unfreeze Agent" : "Freeze Agent";
+
+      document.getElementById("kpiBal").textContent = "$" + Number(s.confidentialBalanceUsdt).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      document.getElementById("bentoBal").textContent = "$" + s.confidentialBalanceUsdt;
+      const ab = document.getElementById("assetBal"); if (ab) ab.textContent = "$" + Number(s.confidentialBalanceUsdt).toLocaleString(undefined, { maximumFractionDigits: 0 });
+      const pb = document.getElementById("phBal"); if (pb) pb.textContent = "$" + s.confidentialBalanceUsdt;
+      document.getElementById("kpiHeirCount").textContent = s.plan.heirs.length;
+      document.getElementById("kpiTl").textContent = tlSec + "s";
+      document.getElementById("kpiQueued").textContent = "$" + queuedTotal.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      document.getElementById("kpiQueueDelta").textContent = queued.length + " active";
+      document.getElementById("kpiQueuedSub").textContent = queued.length ? "Cancelable during timelock" : "Waiting for check-in miss";
+
+      blockedCount = s.events.filter((e) => e.type === "POLICY_BLOCKED").length;
+      document.getElementById("kpiBlocked").textContent = blockedCount;
+      document.getElementById("bentoBlocked").textContent = blockedCount;
+
+      document.getElementById("hashTxt").textContent = s.policyHash;
+      document.getElementById("bentoHash").textContent = s.policyHash.slice(0, 22) + "...";
+      document.getElementById("bentoDep").textContent = payload.agent.depositAddress;
+
+      renderMiniBars("tlBars", [22, 34, 28, 46, 38, 92], 5, "live-green");
+      renderMiniBars("blkBars", [15, 22, 26, 32, 42, 56, 70, 88], blockedCount > 0 ? 3 : 6, blockedCount > 0 ? "live-red" : "live-amber");
+
+      // Heirs list
+      document.getElementById("heirsSummary").textContent = `${s.plan.heirs.length} listed · $${Number(s.confidentialBalanceUsdt).toLocaleString()} protected`;
+      const colors = [
+        { bg: "var(--green-soft)", fg: "var(--green)" },
+        { bg: "var(--blue-soft)", fg: "var(--blue)" }
+      ];
+      document.getElementById("heirsList").innerHTML = s.plan.heirs.map((h, i) => {
+        const c = colors[i % colors.length];
+        const est = (Number(s.confidentialBalanceUsdt) * h.shareBps / 10000).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        return `<div class="heir-row">
+          <div class="heir-meta">
+            <div class="heir-ico" style="background:${c.bg};color:${c.fg}">${h.label[0]}</div>
+            <div><div class="heir-name">${h.label}</div><div class="heir-addr">${h.address.slice(0, 10)}...${h.address.slice(-6)}</div></div>
+          </div>
+          <div class="heir-amt"><strong>$${est}</strong><small>${(h.shareBps / 100).toFixed(0)}%</small></div>
+        </div>`;
+      }).join("");
+
+      // Bento heirs table
+      document.getElementById("bentoHeirs").innerHTML = s.plan.heirs.map((h) => {
+        const ex = s.executions.slice().reverse().find((x) => x.heirAddress.toLowerCase() === h.address.toLowerCase());
+        const st = ex ? ex.status : "LOCKED";
+        const cls = st === "COMPLETED" ? "pill-green" : (st === "CANCELLED" ? "pill-red" : (st === "QUEUED" ? "pill-amber" : ""));
+        return `<tr><td><strong>${h.label}</strong></td><td class="mono">${(h.shareBps / 100).toFixed(0)}%</td><td><span class="pill ${cls}">${st}</span></td></tr>`;
+      }).join("");
+
+      // Bento timelock progress
+      if (queued.length) {
+        const ex = queued[0];
+        const elapsed = Math.min(s.plan.timelockMs, Math.max(0, now - ex.queuedAtMs));
+        const pct = Math.round((elapsed / s.plan.timelockMs) * 100);
+        const rem = Math.max(0, Math.ceil((ex.releaseAtMs - now) / 1000));
+        document.getElementById("bentoTlPill").textContent = rem > 0 ? "Counting down" : "Due now";
+        document.getElementById("bentoTlText").innerHTML = `${Math.round(elapsed / 1000)}s <span style="font-size:13px;font-weight:400;color:var(--muted)">of ${tlSec}s elapsed</span>`;
+        document.getElementById("bentoProg").style.width = Math.max(4, pct) + "%";
+        document.getElementById("bentoTlHint").textContent = rem > 0 ? `${rem}s left to cancel` : "Ready to execute";
+        document.getElementById("bentoTlPct").textContent = pct + "%";
+      } else {
+        document.getElementById("bentoTlPill").textContent = s.frozen ? "Frozen" : "Armed";
+        document.getElementById("bentoTlText").innerHTML = `0s <span style="font-size:13px;font-weight:400;color:var(--muted)">of ${tlSec}s elapsed</span>`;
+        document.getElementById("bentoProg").style.width = "10%";
+        document.getElementById("bentoTlHint").textContent = "Ready to simulate miss";
+        document.getElementById("bentoTlPct").textContent = "0%";
+      }
+
+      // Queue table
+      const eb = document.getElementById("execBody");
+      if (!s.executions.length) {
+        eb.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No payouts queued yet.</td></tr>';
+      } else {
+        eb.innerHTML = s.executions.map((ex) => {
+          const left = Math.max(0, Math.ceil((ex.releaseAtMs - now) / 1000));
+          const info = ex.status === "QUEUED" ? (left > 0 ? left + "s remaining" : "Due now") : (ex.txRef || "-");
+          const cls = ex.status === "COMPLETED" ? "pill-green" : (ex.status === "CANCELLED" ? "pill-red" : "pill-amber");
+          const act = ex.status === "QUEUED" ? `<button class="btn btn-danger btn-sm" onclick="cancelExec(${ex.id})">Cancel</button>` : "-";
+          return `<tr>
+            <td class="mono">#${ex.id}</td><td>${ex.heirLabel}</td><td class="mono">${(ex.shareBps / 100).toFixed(0)}%</td>
+            <td class="mono">$${ex.amountUsdt}</td><td><span class="pill ${cls}">${ex.status}</span></td>
+            <td class="mono">${info}</td><td>${act}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      // Audit log
+      document.getElementById("eventBody").innerHTML = s.events.map((ev) => {
+        const t = new Date(ev.timestampMs).toLocaleTimeString();
+        const cls = ev.type === "POLICY_BLOCKED" || ev.type === "FROZEN" ? "pill-red" : (ev.type === "PAYOUT_COMPLETED" || ev.type === "CHECK_IN" ? "pill-green" : "");
+        return `<tr><td class="mono">${t}</td><td><span class="pill ${cls}">${ev.type}</span></td><td>${ev.detail}</td></tr>`;
+      }).join("");
+    }
+
+    async function refresh() { render(await api("/api/state")); }
+
+    async function cancelExec(id) {
+      try { render(await api("/api/cancel", { method: "POST", body: JSON.stringify({ executionId: id }) })); toast(`Cancelled queued payout #${id}`); }
+      catch (e) { toast(e.message, true); }
+    }
+
+    document.getElementById("heroDemoBtn").onclick = () => {
+      document.getElementById("app").scrollIntoView({ behavior: "smooth" });
+      switchTab("overview");
+    };
+    document.getElementById("checkInBtn").onclick = async () => {
+      try { render(await api("/api/checkin", { method: "POST" })); toast("Check-in recorded; countdown reset"); }
+      catch (e) { toast(e.message, true); }
+    };
+    document.getElementById("depBtn").onclick = async () => {
+      try {
+        const amountUsdt = Number(document.getElementById("depAmt").value || 0);
+        render(await api("/api/deposit", { method: "POST", body: JSON.stringify({ amountUsdt }) }));
+        toast(`Deposited $${amountUsdt} USDT`);
+      } catch (e) { toast(e.message, true); }
+    };
+    document.getElementById("freezeBtn").onclick = async () => {
+      try { render(await api("/api/freeze", { method: "POST" })); toast("Updated agent freeze state"); }
+      catch (e) { toast(e.message, true); }
+    };
+    document.getElementById("triggerBtn").onclick = async () => {
+      try { render(await api("/api/trigger", { method: "POST", body: JSON.stringify({}) })); switchTab("executions"); toast("Heir payouts queued under timelock_ms"); }
+      catch (e) { toast(e.message, true); }
+    };
+    document.getElementById("rogueBtn").onclick = async () => {
+      try { await api("/api/trigger", { method: "POST", body: JSON.stringify({ badDestination: "0x9999999999999999999999999999999999999999" }) }); }
+      catch (e) { await refresh(); toast("Policy blocked rogue destination: " + e.message, true); }
+    };
+    async function runExecute() {
+      try {
+        const d = await api("/api/execute", { method: "POST" });
+        render(d);
+        toast(`Executed ${d.executedCount} due payout(s)`);
+      } catch (e) { toast(e.message, true); }
+    }
+    document.getElementById("execBtn").onclick = runExecute;
+    document.getElementById("execBtn2").onclick = runExecute;
+
+    async function lookupHeir() {
+      const addr = document.getElementById("heirAddr").value.trim();
+      const box = document.getElementById("heirResult");
+      try {
+        const d = await api("/api/heir/" + encodeURIComponent(addr));
+        if (!d.authorized) {
+          box.innerHTML = `<span class="pill pill-red">ACCESS DENIED</span><p style="margin:10px 0 0;color:var(--muted)">${d.message}</p>`;
+          return;
+        }
+        const rows = d.executions.length
+          ? d.executions.map((e) => `<tr><td class="mono">#${e.id}</td><td class="mono">$${e.amountUsdt}</td><td>${e.status}</td><td class="mono">${e.txRef || "Pending timelock"}</td></tr>`).join("")
+          : '<tr><td colspan="4" style="color:var(--muted)">No payout queued yet.</td></tr>';
+        box.innerHTML = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <span class="pill pill-green">AUTHORIZED</span>
+          <strong style="color:#fff">${d.heirLabel}</strong>
+          <span class="mono" style="color:var(--green)">Your share: ${d.sharePct}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Total estate balance and other heirs are strictly hidden.</div>
+        <table><thead><tr><th>ID</th><th>Your Amount</th><th>Status</th><th>Ref</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch (e) { toast(e.message, true); }
+    }
+    document.getElementById("lookupBtn").onclick = lookupHeir;
+    document.querySelectorAll("[data-preset]").forEach((b) => {
+      b.onclick = () => { document.getElementById("heirAddr").value = b.dataset.preset; lookupHeir(); };
+    });
+    document.getElementById("mmBtn").onclick = async () => {
+      if (!window.ethereum) return toast("MetaMask not detected", true);
+      try {
+        const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+        if (accs && accs[0]) { document.getElementById("heirAddr").value = accs[0]; lookupHeir(); }
+      } catch { toast("Wallet request cancelled", true); }
+    };
+
+    refresh();
+    setInterval(() => { if (latest && latest.state.executions.some((e) => e.status === "QUEUED")) render(latest); }, 1000);
+  
+    // FAQ Accordion toggle
+    document.querySelectorAll(".faq-q").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.parentElement.classList.toggle("open");
+      });
+    });
+</script>
+</body>
+</html>

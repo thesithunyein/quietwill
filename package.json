@@ -1,0 +1,14 @@
+{
+  "name": "quietwill",
+  "version": "0.1.0",
+  "description": "Confidential inheritance agent on NEAR Intents with hard heir allowlists, timelock_ms, freeze, and per-heir private views.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/policy.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

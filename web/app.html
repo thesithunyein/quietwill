@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>quietwill · Private Inheritance Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080808;
+    --bg-deep: #050505;
+    --surface: #111111;
+    --surface-2: #161616;
+    --surface-3: #1c1c1c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f5f5f5;
+    --text-muted: #9a9a9a;
+    --text-dim: #666666;
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.12);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.12);
+    --indigo: #818cf8;
+    --indigo-soft: rgba(129, 140, 248, 0.12);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.12);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.12);
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Subtle animated background glow */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(600px 420px at 15% 10%, rgba(52, 211, 153, 0.05), transparent 70%),
+      radial-gradient(500px 380px at 85% 90%, rgba(96, 165, 250, 0.04), transparent 70%);
+    z-index: 0;
+  }
+
+  /* App Shell */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+    transition: filter 0.35s ease, transform 0.35s ease;
+  }
+  .app-shell.blurred {
+    filter: blur(7px) brightness(0.55);
+    transform: scale(1.01);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: rgba(10, 10, 10, 0.92);
+    border-right: 1px solid var(--border);
+    padding: 22px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  .wordmark {
+    font-size: 20px;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    display: inline-flex;
+    align-items: baseline;
+    text-decoration: none;
+  }
+  .wordmark .w-light { font-weight: 400; }
+  .wordmark .w-bold { font-weight: 800; }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+  }
+  .nav-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+  .nav-list { display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    text-align: left;
+  }
+  .nav-btn-left { display: flex; align-items: center; gap: 10px; }
+  .nav-btn svg { width: 16px; height: 16px; opacity: 0.8; }
+  .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .nav-btn.active {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .nav-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--emerald-soft);
+    color: var(--emerald);
+  }
+  .nav-badge.warn { background: var(--amber-soft); color: var(--amber); }
+  .nav-badge.danger { background: var(--red-soft); color: var(--red); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.16);
+    flex-shrink: 0;
+  }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 0 4px rgba(251,191,36,0.16); }
+  .dot.red { background: var(--red); box-shadow: 0 0 0 4px rgba(248,113,113,0.16); }
+
+  /* Main Area */
+  .main {
+    padding: 28px 34px 56px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+  .topbar p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .seg-pill {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-pill button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .seg-pill button.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+
+  .btn {
+    appearance: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: #f4f4f5;
+    color: #090909;
+    border-color: #f4f4f5;
+  }
+  .btn-primary:hover { background: #ffffff; border-color: #ffffff; }
+  .btn-danger {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: rgba(248, 113, 113, 0.25);
+  }
+  .btn-danger:hover { background: rgba(248, 113, 113, 0.2); }
+  .btn-emerald {
+    background: var(--emerald-soft);
+    color: var(--emerald);
+    border-color: rgba(52, 211, 153, 0.25);
+  }
+  .btn-emerald:hover { background: rgba(52, 211, 153, 0.2); }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+
+  /* Cards & Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .kpi-delta { font-size: 12px; font-weight: 600; color: var(--emerald); }
+  .kpi-delta.amber { color: var(--amber); }
+  .kpi-delta.red { color: var(--red); }
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  .kpi-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; }
+  .mini-bars {
+    height: 30px;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .mini-bars span {
+    flex: 1;
+    border-radius: 4px;
+    background: #27272a;
+    transition: height 0.35s ease, background 0.25s ease;
+  }
+  .mini-bars span.on { background: var(--emerald); }
+  .mini-bars span.amber { background: var(--amber); }
+  .mini-bars span.blue { background: var(--blue); }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+  .card-title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+  .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Bar Chart */
+  .pair-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    height: 190px;
+    padding: 18px 8px 6px;
+  }
+  .pair-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .pair-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 150px;
+    width: 100%;
+    justify-content: center;
+  }
+  .bar-em {
+    width: 18px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    transition: height 0.45s cubic-bezier(.22,1,.36,1);
+  }
+  .bar-gr {
+    width: 12px;
+    border-radius: 5px 5px 3px 3px;
+    background: #3f3f46;
+    transition: height 0.45s cubic-bezier(.22,1,.36,1);
+  }
+  .pair-label { font-size: 11px; color: var(--text-dim); }
+
+  /* Allocation Bar & Heir Rows */
+  .alloc-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #222;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    margin-bottom: 16px;
+  }
+  .alloc-seg { height: 100%; transition: width 0.35s ease; }
+  .heir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px;
+    border-radius: 12px;
+    transition: background 0.15s ease;
+    gap: 12px;
+  }
+  .heir-row:hover { background: rgba(255,255,255,0.03); }
+  .heir-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .icon-box svg { width: 17px; height: 17px; }
+  .icon-blue { background: var(--blue-soft); color: var(--blue); }
+  .icon-indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .icon-emerald { background: var(--emerald-soft); color: var(--emerald); }
+  .icon-amber { background: var(--amber-soft); color: var(--amber); }
+  .icon-red { background: var(--red-soft); color: var(--red); }
+  .icon-neutral { background: rgba(255,255,255,0.06); color: var(--text); }
+
+  .heir-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .heir-meta { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .heir-right { text-align: right; flex-shrink: 0; }
+  .heir-amt { font-size: 14px; font-weight: 600; }
+  .heir-pct { font-size: 11.5px; color: var(--text-dim); }
+
+  /* Control Strip */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .control-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .control-card h3 { font-size: 13.5px; font-weight: 600; }
+  .control-card p { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    font-size: 13px;
+    padding: 13px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: 0; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .pill-ok { background: var(--emerald-soft); color: var(--emerald); }
+  .pill-warn { background: var(--amber-soft); color: var(--amber); }
+  .pill-bad { background: var(--red-soft); color: var(--red); }
+
+  /* Forms */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .input, select {
+    background: #0b0b0b;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .input:focus, select:focus { border-color: rgba(255,255,255,0.35); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  pre.code-box {
+    background: #0b0b0b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #d4d4d8;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #18181b;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 360px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+  /* Onboarding Modal (financetek.vercel.app style) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(5, 5, 5, 0.56);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.28s ease, visibility 0.28s ease;
+  }
+  .modal-backdrop.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .welcome-modal {
+    width: 100%;
+    max-width: 960px;
+    border-radius: 24px;
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 36px 100px rgba(0, 0, 0, 0.78);
+    display: grid;
+    grid-template-columns: 0.94fr 1.06fr;
+    overflow: hidden;
+    transform: translateY(0) scale(1);
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1);
+  }
+  .modal-backdrop.hidden .welcome-modal {
+    transform: translateY(12px) scale(0.985);
+  }
+
+  /* Modal Left Side */
+  .welcome-left {
+    background: linear-gradient(180deg, #0b0b0b 0%, #070707 100%);
+    padding: 34px 32px 28px;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .preview-stack {
+    position: relative;
+    padding-bottom: 10px;
+  }
+  .preview-balance-card {
+    background: #121212;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 18px;
+    padding: 20px 20px 18px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+  }
+  .preview-balance-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .preview-balance-value {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+  }
+  .preview-bars {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    align-items: end;
+    height: 68px;
+  }
+  .p-pair {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 100%;
+  }
+  .p-pair i {
+    display: block;
+    flex: 1;
+    border-radius: 5px 5px 3px 3px;
+    font-style: normal;
+  }
+  .p-pair i.g {
+    background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+    animation: barBreath 4.2s ease-in-out infinite;
+  }
+  .p-pair:nth-child(2) i.g { animation-delay: 0.4s; }
+  .p-pair:nth-child(3) i.g { animation-delay: 0.8s; }
+  .p-pair:nth-child(4) i.g { animation-delay: 1.2s; }
+  .p-pair:nth-child(5) i.g { animation-delay: 1.6s; }
+  .p-pair:nth-child(6) i.g { animation-delay: 2.0s; }
+  .p-pair i.d { background: #3f3f46; }
+  @keyframes barBreath {
+    0%, 100% { opacity: 0.9; transform: scaleY(1); transform-origin: bottom; }
+    50% { opacity: 1; transform: scaleY(1.06); transform-origin: bottom; }
+  }
+
+  .preview-heirs-card {
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 8px 12px;
+    margin-top: -16px;
+    margin-left: 18px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.65);
+  }
+  .preview-heir-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 13px;
+  }
+  .preview-heir-row:last-child { border-bottom: 0; }
+  .preview-heir-left { display: flex; align-items: center; gap: 10px; color: #e4e4e7; font-weight: 500; }
+  .preview-mini-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+  }
+  .preview-mini-icon svg { width: 14px; height: 14px; }
+
+  .welcome-left-copy { margin-top: 34px; }
+  .welcome-left-copy h2 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    max-width: 300px;
+    margin-bottom: 12px;
+  }
+  .welcome-left-caption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .welcome-left-caption svg { width: 15px; height: 15px; color: var(--text-muted); }
+
+  /* Modal Right Side */
+  .welcome-right {
+    background: #121212;
+    padding: 36px 40px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .welcome-eyebrow {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .welcome-logo {
+    font-size: 38px;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+    margin-bottom: 12px;
+    color: #ffffff;
+  }
+  .welcome-logo .w-light { font-weight: 400; }
+  .welcome-logo .w-bold { font-weight: 800; }
+  .welcome-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .choice-card {
+    width: 100%;
+    appearance: none;
+    text-align: left;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 16px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #161616;
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .choice-card:hover {
+    background: #1b1b1b;
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+  .choice-card.primary {
+    background: #f3f3f3;
+    border-color: #f3f3f3;
+    color: #090909;
+  }
+  .choice-card.primary:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+  .choice-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .choice-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.05);
+    color: #e4e4e7;
+  }
+  .choice-card.primary .choice-icon {
+    background: rgba(0, 0, 0, 0.06);
+    color: #090909;
+  }
+  .choice-icon svg { width: 18px; height: 18px; }
+  .choice-title { font-size: 14.5px; font-weight: 700; margin-bottom: 2px; }
+  .choice-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.38; }
+  .choice-card.primary .choice-desc { color: #52525b; }
+  .choice-chevron { color: var(--text-dim); flex-shrink: 0; }
+  .choice-card.primary .choice-chevron { color: #3f3f46; }
+
+  .divider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .divider-row::before, .divider-row::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .trust-foot {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #141414;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    align-self: flex-start;
+  }
+  .trust-foot span.dot-s {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  /* Clean Slate Sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    background: #121212;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.75);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .sheet-head h3 { font-size: 18px; font-weight: 700; }
+  .close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    .nav-list { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+    .sidebar-footer { display: none; }
+    .kpi-grid, .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .welcome-modal { grid-template-columns: 1fr; max-width: 520px; }
+    .welcome-left { display: none; }
+    .welcome-right { padding: 30px 24px 24px; }
+  }
+  @media (max-width: 560px) {
+    .main { padding: 20px 16px 40px; }
+    .kpi-grid, .controls-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+
+<!-- Main Workspace Shell (rendered behind welcome modal) -->
+<div class="app-shell blurred" id="appShell">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a class="wordmark" href="/" title="Back to landing">
+        <span class="w-light">quiet</span><span class="w-bold">will</span>
+      </a>
+      <button class="brand-mark" id="reopenWelcomeBtn" title="Switch vault">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/></svg>
+      </button>
+    </div>
+
+    <div>
+      <div class="nav-group-label">Vault</div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="overview">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="heirs">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Heirs
+          </span>
+          <span class="nav-badge" id="navHeirCount">2</span>
+        </button>
+        <button class="nav-btn" data-tab="policy">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Policy Rules
+          </span>
+        </button>
+        <button class="nav-btn" data-tab="checkins">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Check-ins
+          </span>
+          <span class="nav-badge" id="navStatusBadge">Live</span>
+        </button>
+        <button class="nav-btn" data-tab="heirview">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Heir Claim
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="status-line">
+        <span class="dot" id="sidebarDot"></span>
+        <span id="sidebarStatusText">Policy active</span>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-dim);" class="mono" id="sidebarHash">policy: 0x9c4e...a12f</div>
+      <button class="btn btn-sm" id="sidebarCheckInBtn" style="justify-content:center;">Check in now</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageGreeting">Good morning</h1>
+        <p id="pageSub">Your confidential inheritance vault is active and locked to your approved heirs.</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="seg-pill" id="roleSwitch">
+          <button class="active" data-role="owner">Owner</button>
+          <button data-role="heir">Heir view</button>
+        </div>
+        <button class="btn" id="freezeToggleBtn">Freeze vault</button>
+        <button class="btn btn-primary" id="topCheckInBtn">+ Check in</button>
+      </div>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-head">
+            <span>Confidential balance</span>
+            <span class="kpi-delta">BSC USDT</span>
+          </div>
+          <div class="kpi-val tabular" id="kpiBalance">$25,000.00</div>
+          <div class="kpi-sub" id="kpiBalanceSub">Held under signed policy rules</div>
+          <div class="mini-bars" id="miniBars1"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-head">
+            <span>Approved heirs</span>
+            <span class="kpi-delta">100% mapped</span>
+          </div>
+          <div class="kpi-val tabular" id="kpiHeirs">2</div>
+          <div class="kpi-sub">Strict destination allowlist</div>
+          <div class="mini-bars" id="miniBars2"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-head">
+            <span>Next check-in due</span>
+            <span class="kpi-delta" id="kpiCadenceBadge">30 days</span>
+          </div>
+          <div class="kpi-val tabular" id="kpiCountdown">29d 18h</div>
+          <div class="kpi-sub" id="kpiLastCheckIn">Last signed today</div>
+          <div class="mini-bars" id="miniBars3"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-head">
+            <span>Waiting period</span>
+            <span class="kpi-delta" id="kpiStateBadge">Active</span>
+          </div>
+          <div class="kpi-val tabular" id="kpiTimelock">72h</div>
+          <div class="kpi-sub" id="kpiTimelockSub">Cancelable before release</div>
+          <div class="mini-bars" id="miniBars4"></div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <div class="card-title">Check-in activity</div>
+              <div class="card-sub">Monthly confirmations vs. waiting window capacity</div>
+            </div>
+            <span class="pill pill-ok" id="chartStatusPill">On schedule</span>
+          </div>
+          <div class="pair-chart" id="pairChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <div class="card-title">Heirs</div>
+              <div class="card-sub" id="heirsSummarySub">2 destinations · $25,000.00</div>
+            </div>
+            <button class="btn btn-sm" data-goto="heirs">Manage</button>
+          </div>
+          <div class="alloc-bar" id="allocBar"></div>
+          <div id="overviewHeirsList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Policy controls</div>
+            <div class="card-sub">Verify the safety guardrails directly in your browser.</div>
+          </div>
+        </div>
+        <div class="controls-grid">
+          <div class="control-card">
+            <div>
+              <h3>Deposit USDT</h3>
+              <p>Add test funds into the confidential balance protected by your policy.</p>
+            </div>
+            <button class="btn btn-sm" id="depositBtn">+ Add $5,000</button>
+          </div>
+          <div class="control-card">
+            <div>
+              <h3>Miss check-in</h3>
+              <p>Advance past the cadence deadline to queue heir payouts under timelock.</p>
+            </div>
+            <button class="btn btn-sm btn-emerald" id="triggerBtn">Queue payouts</button>
+          </div>
+          <div class="control-card">
+            <div>
+              <h3>Cancel queued payout</h3>
+              <p>Abort an active waiting period and return the vault to normal.</p>
+            </div>
+            <button class="btn btn-sm" id="cancelBtn">Cancel execution</button>
+          </div>
+          <div class="control-card">
+            <div>
+              <h3>Block outsider</h3>
+              <p>Try sending to an unlisted address to see the hard policy reject it.</p>
+            </div>
+            <button class="btn btn-sm btn-danger" id="badAddrBtn">Test block</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="queueCard" style="margin-top:16px; display:none;">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Queued execution</div>
+            <div class="card-sub">Funds cannot leave until the waiting period reaches zero.</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" id="queueCancelInlineBtn">Cancel now</button>
+            <button class="btn btn-sm btn-primary" id="executeNowBtn">Release due payouts</button>
+          </div>
+        </div>
+        <div id="queueList"></div>
+      </div>
+    </section>
+
+    <!-- HEIRS TAB -->
+    <section class="tab-panel" id="tab-heirs">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Heir allocations</div>
+            <div class="card-sub">Shares must total 100%. Each heir only sees their own balance when claiming.</div>
+          </div>
+          <span class="pill pill-ok" id="heirTotalPill">100% allocated</span>
+        </div>
+        <div class="alloc-bar" id="allocBarFull"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Heir</th>
+              <th>Destination wallet</th>
+              <th>Share</th>
+              <th>Estimated payout</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="heirsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Add heir</div>
+        <div style="display:grid; grid-template-columns: 1fr 1.6fr 0.6fr auto; gap:10px; align-items:end;">
+          <div class="field" style="margin:0;">
+            <label>Name</label>
+            <input class="input" id="newHeirName" placeholder="e.g. Elena Ross" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>BSC wallet address</label>
+            <input class="input mono" id="newHeirAddr" placeholder="0x..." />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Share (%)</label>
+            <input class="input tabular" id="newHeirShare" type="number" min="1" max="100" value="10" />
+          </div>
+          <button class="btn btn-primary" id="addHeirBtn">Add heir</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLICY TAB -->
+    <section class="tab-panel" id="tab-policy">
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">Protection rules</div>
+          <div class="card-sub" style="margin-bottom:18px;">Changes require a fresh owner signature.</div>
+          <div class="field">
+            <label>Check-in cadence</label>
+            <select id="policyCadence">
+              <option value="30">Every 30 days</option>
+              <option value="60">Every 60 days</option>
+              <option value="90">Every 90 days</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Waiting period (timelock)</label>
+            <select id="policyTimelock">
+              <option value="15">15 seconds (fast local test)</option>
+              <option value="86400">24 hours</option>
+              <option value="259200" selected>72 hours</option>
+              <option value="604800">7 days</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="savePolicyBtn">Sign updated policy</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">Signed policy payload</div>
+          <div class="card-sub" style="margin-bottom:14px;">Exact constraints enforced on every payout attempt.</div>
+          <pre class="code-box" id="policyJson"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK-INS TAB -->
+    <section class="tab-panel" id="tab-checkins">
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Activity ledger</div>
+            <div class="card-sub">Every owner check-in, freeze, deposit, and payout event.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" id="ledgerCheckInBtn">+ Record check-in</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Actor</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- HEIR CLAIM TAB -->
+    <section class="tab-panel" id="tab-heirview">
+      <div class="card" style="max-width:680px;">
+        <div class="card-title-row">
+          <div>
+            <div class="card-title">Private heir claim view</div>
+            <div class="card-sub">Each wallet can only see its own allocation. Other heirs remain hidden.</div>
+          </div>
+          <span class="pill pill-ok">Scoped access</span>
+        </div>
+        <div class="field">
+          <label>Select signed-in wallet</label>
+          <select id="heirSelector"></select>
+        </div>
+        <div id="heirResultCard" style="margin-top:14px; background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:20px;"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Welcome Modal (matches financetek.vercel.app layout) -->
+<div class="modal-backdrop" id="welcomeBackdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-modal">
+    <div class="welcome-left">
+      <div class="preview-stack">
+        <div class="preview-balance-card">
+          <div class="preview-balance-label">Confidential balance</div>
+          <div class="preview-balance-value tabular">$25,000.00</div>
+          <div class="preview-bars">
+            <div class="p-pair"><i class="g" style="height:70%"></i><i class="d" style="height:34%"></i></div>
+            <div class="p-pair"><i class="g" style="height:82%"></i><i class="d" style="height:30%"></i></div>
+            <div class="p-pair"><i class="g" style="height:74%"></i><i class="d" style="height:36%"></i></div>
+            <div class="p-pair"><i class="g" style="height:84%"></i><i class="d" style="height:32%"></i></div>
+            <div class="p-pair"><i class="g" style="height:68%"></i><i class="d" style="height:34%"></i></div>
+            <div class="p-pair"><i class="g" style="height:98%"></i><i class="d" style="height:40%"></i></div>
+          </div>
+        </div>
+        <div class="preview-heirs-card">
+          <div class="preview-heir-row">
+            <span class="preview-heir-left">
+              <span class="preview-mini-icon icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              Maya Lin (60%)
+            </span>
+            <span class="tabular" style="font-weight:600;">$15,000.00</span>
+          </div>
+          <div class="preview-heir-row">
+            <span class="preview-heir-left">
+              <span class="preview-mini-icon icon-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              Liam Chen (40%)
+            </span>
+            <span class="tabular" style="font-weight:600;">$10,000.00</span>
+          </div>
+          <div class="preview-heir-row">
+            <span class="preview-heir-left">
+              <span class="preview-mini-icon icon-emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              Timelock guard
+            </span>
+            <span class="tabular" style="font-weight:600;">72h delay</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-left-copy">
+        <h2>All your heirs, policies and check-ins in one calm place.</h2>
+        <div class="welcome-left-caption">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>BSC USDT · Private balance · Cancel anytime</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="welcome-right">
+      <div class="welcome-eyebrow">Welcome to</div>
+      <div class="welcome-logo" id="welcomeTitle">
+        <span class="w-light">quiet</span><span class="w-bold">will</span>
+      </div>
+      <div class="welcome-subtitle">Your private inheritance vault. How would you like to begin?</div>
+
+      <button class="choice-card primary" id="optExplore">
+        <span class="choice-left">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
+          </span>
+          <span>
+            <div class="choice-title">Explore a sample vault</div>
+            <div class="choice-desc">Look around a live sample plan. It's already open behind this window.</div>
+          </span>
+        </span>
+        <span class="choice-chevron">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+
+      <button class="choice-card" id="optClean">
+        <span class="choice-left">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span>
+            <div class="choice-title">Start with a clean slate</div>
+            <div class="choice-desc">Set up your own heirs, shares and check-in cadence from scratch.</div>
+          </span>
+        </span>
+        <span class="choice-chevron">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+
+      <div class="divider-row">Already have a Quietwill?</div>
+
+      <button class="choice-card" id="optPasskey">
+        <span class="choice-left">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="12" cy="12" r="9"/></svg>
+          </span>
+          <span>
+            <div class="choice-title">Continue with Passkey</div>
+            <div class="choice-desc">Sign in with your device passkey to manage or record a check-in.</div>
+          </span>
+        </span>
+        <span class="choice-chevron">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+
+      <button class="choice-card" id="optHeir">
+        <span class="choice-left">
+          <span class="choice-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </span>
+          <span>
+            <div class="choice-title">View as an heir</div>
+            <div class="choice-desc">Open your wallet view to see only your own share and payout status.</div>
+          </span>
+        </span>
+        <span class="choice-chevron">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </button>
+
+      <div class="trust-foot">
+        <span class="dot-s"></span>
+        <span>NEAR Intents · Confidential Agents</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clean Slate Setup Sheet -->
+<div class="sheet-backdrop" id="cleanSheet">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Create a new vault</h3>
+      <button class="close-btn" id="closeCleanBtn">&times;</button>
+    </div>
+    <div class="field">
+      <label>Initial balance (USDT)</label>
+      <input class="input tabular" id="csBalance" type="number" min="100" value="10000" />
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <div class="field">
+        <label>First heir name</label>
+        <input class="input" id="csH1Name" value="Maya Lin" />
+      </div>
+      <div class="field">
+        <label>Share (%)</label>
+        <input class="input tabular" id="csH1Pct" type="number" min="1" max="99" value="70" />
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+      <div class="field">
+        <label>Second heir name</label>
+        <input class="input" id="csH2Name" value="Liam Chen" />
+      </div>
+      <div class="field">
+        <label>Share (%)</label>
+        <input class="input tabular" id="csH2Pct" type="number" min="1" max="99" value="30" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Waiting period</label>
+      <select id="csTimelock">
+        <option value="15">15 seconds (fast local test)</option>
+        <option value="86400">24 hours</option>
+        <option value="259200" selected>72 hours</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="createVaultBtn" style="width:100%; justify-content:center; margin-top:6px;">
+      Sign policy and open vault
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const COLORS = ["#34d399", "#60a5fa", "#818cf8", "#fbbf24", "#f472b6"];
+
+  const state = {
+    balance: 25000,
+    frozen: false,
+    cadenceDays: 30,
+    timelockSec: 259200,
+    policyHash: "0x9c4e71b2d80a19f4e2b3301c7a5f64e2b0d9a12f",
+    owner: "0x951A42975e4C23eb5e22486F3BECd888663643EB",
+    lastCheckIn: "Today, 09:42",
+    queued: null,
+    heirs: [
+      { name: "Maya Lin", addr: "0x1111111111111111111111111111111111111111", pct: 60 },
+      { name: "Liam Chen", addr: "0x2222222222222222222222222222222222222222", pct: 40 }
+    ],
+    ledger: [
+      { time: "Today, 09:42", event: "Owner check-in confirmed", actor: "Passkey", status: "ok" },
+      { time: "Dec 12, 2026", event: "Deposited $25,000.00 USDT", actor: "Owner wallet", status: "ok" },
+      { time: "Dec 12, 2026", event: "Policy signed and allowlist locked", actor: "Passkey", status: "ok" }
+    ]
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const short = (a) => a.length > 14 ? a.slice(0, 6) + "..." + a.slice(-4) : a;
+  const fmtLock = (s) => s < 120 ? s + "s" : (s % 86400 === 0 && s >= 86400 ? (s / 86400) + "d" : Math.round(s / 3600) + "h");
+
+  let toastTimer;
+  function toast(msg, isErr = false) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (isErr ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function addLog(event, actor, status = "ok") {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    state.ledger.unshift({ time: `Today, ${hh}:${mm}`, event, actor, status });
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    document.querySelectorAll("#roleSwitch button").forEach(b => {
+      b.classList.toggle("active", (tab === "heirview" && b.dataset.role === "heir") || (tab !== "heirview" && b.dataset.role === "owner"));
+    });
+  }
+
+  function closeWelcome(targetTab) {
+    $("welcomeBackdrop").classList.add("hidden");
+    $("appShell").classList.remove("blurred");
+    if (targetTab) switchTab(targetTab);
+  }
+
+  function openWelcome() {
+    $("welcomeBackdrop").classList.remove("hidden");
+    $("appShell").classList.add("blurred");
+  }
+
+  function renderMiniBars(el, heights, cls = "on") {
+    el.innerHTML = heights.map((h, i) => `<span class="${i >= heights.length - 3 ? cls : ""}" style="height:${h}%"></span>`).join("");
+  }
+
+  function render() {
+    const totalPct = state.heirs.reduce((s, h) => s + Number(h.pct), 0);
+    $("kpiBalance").textContent = fmt(state.balance);
+    $("kpiHeirs").textContent = state.heirs.length;
+    $("navHeirCount").textContent = state.heirs.length;
+    $("kpiTimelock").textContent = fmtLock(state.timelockSec);
+    $("kpiCadenceBadge").textContent = state.cadenceDays + " days";
+    $("kpiLastCheckIn").textContent = "Last signed: " + state.lastCheckIn;
+    $("sidebarHash").textContent = "policy: " + short(state.policyHash);
+    $("heirsSummarySub").textContent = `${state.heirs.length} destinations · ${fmt(state.balance)}`;
+
+    // Status indicators
+    const dot = $("sidebarDot");
+    const badge = $("navStatusBadge");
+    const stateBadge = $("kpiStateBadge");
+    const chartPill = $("chartStatusPill");
+    if (state.frozen) {
+      dot.className = "dot red";
+      $("sidebarStatusText").textContent = "Vault frozen";
+      badge.textContent = "Frozen";
+      badge.className = "nav-badge danger";
+      stateBadge.textContent = "Frozen";
+      stateBadge.className = "kpi-delta red";
+      chartPill.textContent = "Frozen by owner";
+      chartPill.className = "pill pill-bad";
+      $("freezeToggleBtn").textContent = "Unfreeze vault";
+    } else if (state.queued) {
+      dot.className = "dot amber";
+      $("sidebarStatusText").textContent = "Payout queued";
+      badge.textContent = "Queued";
+      badge.className = "nav-badge warn";
+      stateBadge.textContent = "Timelock";
+      stateBadge.className = "kpi-delta amber";
+      chartPill.textContent = "Waiting period active";
+      chartPill.className = "pill pill-warn";
+      $("freezeToggleBtn").textContent = "Freeze vault";
+    } else {
+      dot.className = "dot";
+      $("sidebarStatusText").textContent = "Policy active";
+      badge.textContent = "Live";
+      badge.className = "nav-badge";
+      stateBadge.textContent = "Active";
+      stateBadge.className = "kpi-delta";
+      chartPill.textContent = "On schedule";
+      chartPill.className = "pill pill-ok";
+      $("freezeToggleBtn").textContent = "Freeze vault";
+    }
+
+    // Mini bars
+    renderMiniBars($("miniBars1"), [28, 36, 44, 52, 62, 74, 88, 96], "on");
+    renderMiniBars($("miniBars2"), [40, 40, 60, 60, 80, 80, 100, 100], "blue");
+    renderMiniBars($("miniBars3"), [90, 85, 78, 72, 65, 58, 48, 38], state.queued ? "amber" : "on");
+    renderMiniBars($("miniBars4"), [22, 34, 48, 60, 72, 84, 92, 100], state.frozen ? "amber" : "on");
+
+    // Paired Chart
+    const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const emH = [66, 78, 72, 84, 70, state.queued ? 42 : 96];
+    const grH = [36, 32, 38, 34, 30, 40];
+    $("pairChart").innerHTML = months.map((m, i) => `
+      <div class="pair-col">
+        <div class="pair-bars">
+          <div class="bar-em" style="height:${emH[i]}%"></div>
+          <div class="bar-gr" style="height:${grH[i]}%"></div>
+        </div>
+        <div class="pair-label">${m}</div>
+      </div>
+    `).join("");
+
+    // Allocation bars
+    const allocHtml = state.heirs.map((h, i) =>
+      `<div class="alloc-seg" style="width:${h.pct}%; background:${COLORS[i % COLORS.length]}"></div>`
+    ).join("");
+    $("allocBar").innerHTML = allocHtml;
+    $("allocBarFull").innerHTML = allocHtml;
+
+    // Overview heirs
+    $("overviewHeirsList").innerHTML = state.heirs.map((h, i) => {
+      const iconCls = i % 2 === 0 ? "icon-blue" : "icon-indigo";
+      return `
+        <div class="heir-row">
+          <div class="heir-left">
+            <div class="icon-box ${iconCls}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="heir-name">${h.name}</div>
+              <div class="heir-meta">${short(h.addr)}</div>
+            </div>
+          </div>
+          <div class="heir-right">
+            <div class="heir-amt tabular">${fmt(state.balance * h.pct / 100)}</div>
+            <div class="heir-pct tabular">${h.pct}%</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // Full heirs table
+    $("heirTotalPill").textContent = `${totalPct}% allocated`;
+    $("heirTotalPill").className = "pill " + (totalPct === 100 ? "pill-ok" : "pill-warn");
+    $("heirsTableBody").innerHTML = state.heirs.map((h, i) => `
+      <tr>
+        <td style="font-weight:600;">${h.name}</td>
+        <td class="mono" style="color:var(--text-muted);">${h.addr}</td>
+        <td class="tabular">${h.pct}%</td>
+        <td class="tabular" style="font-weight:600;">${fmt(state.balance * h.pct / 100)}</td>
+        <td style="text-align:right;">
+          ${state.heirs.length > 1 ? `<button class="btn btn-sm" onclick="removeHeir(${i})">Remove</button>` : ""}
+        </td>
+      </tr>
+    `).join("");
+
+    // Queue card
+    const qCard = $("queueCard");
+    if (state.queued) {
+      qCard.style.display = "block";
+      const left = Math.max(0, Math.ceil((state.queued.unlockAt - Date.now()) / 1000));
+      $("queueList").innerHTML = state.heirs.map(h => `
+        <div class="heir-row">
+          <div class="heir-left">
+            <div class="icon-box icon-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div>
+              <div class="heir-name">${h.name} · ${short(h.addr)}</div>
+              <div class="heir-meta">${left > 0 ? `Unlocks in ${left}s` : "Ready to release"}</div>
+            </div>
+          </div>
+          <div class="heir-right">
+            <div class="heir-amt tabular">${fmt(state.balance * h.pct / 100)}</div>
+            <div class="heir-pct">QUEUED</div>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      qCard.style.display = "none";
+    }
+
+    // Policy JSON
+    const payload = {
+      version: "1.0",
+      owner: state.owner,
+      frozen: state.frozen,
+      check_in_cadence_days: state.cadenceDays,
+      timelock_ms: state.timelockSec * 1000,
+      destination_allowlist: state.heirs.map(h => h.addr),
+      allocations_bps: state.heirs.map(h => ({ label: h.name, bps: Math.round(h.pct * 100) }))
+    };
+    $("policyJson").textContent = JSON.stringify(payload, null, 2);
+
+    // Ledger
+    $("ledgerBody").innerHTML = state.ledger.map(item => `
+      <tr>
+        <td style="color:var(--text-muted);">${item.time}</td>
+        <td style="font-weight:500;">${item.event}</td>
+        <td style="color:var(--text-muted);">${item.actor}</td>
+        <td><span class="pill ${item.status === "ok" ? "pill-ok" : (item.status === "warn" ? "pill-warn" : "pill-bad")}">${item.status === "ok" ? "Verified" : (item.status === "warn" ? "Queued" : "Blocked")}</span></td>
+      </tr>
+    `).join("");
+
+    // Heir view selector
+    const sel = $("heirSelector");
+    const prev = sel.value;
+    sel.innerHTML = state.heirs.map((h, i) => `<option value="${i}">${h.name} (${short(h.addr)})</option>`).join("") +
+      `<option value="outsider">Unlisted wallet (0xDead...beef)</option>`;
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    renderHeirView();
+  }
+
+  function renderHeirView() {
+    const val = $("heirSelector").value;
+    const box = $("heirResultCard");
+    if (val === "outsider") {
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px; color:var(--red); font-weight:700; margin-bottom:6px;">
+          Access denied
+        </div>
+        <div style="font-size:13px; color:var(--text-muted);">
+          This address is not in the owner's signed allowlist. No balance or heir details are disclosed.
+        </div>
+      `;
+      return;
+    }
+    const h = state.heirs[Number(val)] || state.heirs[0];
+    const amt = state.balance * h.pct / 100;
+    const statusText = state.frozen
+      ? "Paused by owner freeze"
+      : (state.queued ? "Queued under waiting period" : "Locked while owner check-ins remain active");
+    box.innerHTML = `
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">Your private allocation (${h.name})</div>
+      <div class="tabular" style="font-size:32px; font-weight:700; letter-spacing:-0.03em; margin-bottom:6px;">${fmt(amt)}</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Share: ${h.pct}% · Other heirs and total vault metadata are hidden.</div>
+      <span class="pill ${state.queued && !state.frozen ? "pill-warn" : (state.frozen ? "pill-bad" : "pill-ok")}">${statusText}</span>
+    `;
+  }
+
+  window.removeHeir = function(idx) {
+    state.heirs.splice(idx, 1);
+    addLog("Heir removed from draft list", "Owner wallet", "ok");
+    render();
+    toast("Heir removed. Rebalance shares to total 100%.");
+  };
+
+  function doCheckIn() {
+    state.lastCheckIn = "Just now";
+    if (state.queued) {
+      state.queued = null;
+      addLog("Owner check-in canceled queued payout", "Passkey", "ok");
+      toast("Check-in recorded and queued payout canceled.");
+    } else {
+      addLog("Owner check-in confirmed", "Passkey", "ok");
+      toast("Check-in confirmed. Next deadline reset.");
+    }
+    render();
+  }
+
+  // Event bindings
+  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.goto)));
+  document.querySelectorAll("#roleSwitch button").forEach(b => b.addEventListener("click", () => {
+    switchTab(b.dataset.role === "heir" ? "heirview" : "overview");
+  }));
+
+  $("reopenWelcomeBtn").addEventListener("click", openWelcome);
+  $("optExplore").addEventListener("click", () => { closeWelcome("overview"); toast("Sample vault opened."); });
+  $("optClean").addEventListener("click", () => {
+    $("welcomeBackdrop").classList.add("hidden");
+    $("cleanSheet").classList.add("open");
+  });
+  $("closeCleanBtn").addEventListener("click", () => {
+    $("cleanSheet").classList.remove("open");
+    openWelcome();
+  });
+  $("optPasskey").addEventListener("click", () => {
+    closeWelcome("overview");
+    doCheckIn();
+  });
+  $("optHeir").addEventListener("click", () => {
+    closeWelcome("heirview");
+    toast("Viewing private heir claim scope.");
+  });
+
+  $("createVaultBtn").addEventListener("click", () => {
+    const bal = Math.max(100, Number($("csBalance").value || 10000));
+    const p1 = Number($("csH1Pct").value || 70);
+    const p2 = Number($("csH2Pct").value || 30);
+    if (p1 + p2 !== 100) {
+      toast("Shares must total 100%.", true);
+      return;
+    }
+    state.balance = bal;
+    state.frozen = false;
+    state.queued = null;
+    state.timelockSec = Number($("csTimelock").value || 259200);
+    state.heirs = [
+      { name: $("csH1Name").value.trim() || "Heir 1", addr: "0x1111111111111111111111111111111111111111", pct: p1 },
+      { name: $("csH2Name").value.trim() || "Heir 2", addr: "0x2222222222222222222222222222222222222222", pct: p2 }
+    ];
+    state.ledger = [{ time: "Just now", event: `New vault signed with ${fmt(bal)}`, actor: "Passkey", status: "ok" }];
+    $("cleanSheet").classList.remove("open");
+    $("appShell").classList.remove("blurred");
+    switchTab("overview");
+    render();
+    toast("New vault created and policy signed.");
+  });
+
+  $("topCheckInBtn").addEventListener("click", doCheckIn);
+  $("sidebarCheckInBtn").addEventListener("click", doCheckIn);
+  $("ledgerCheckInBtn").addEventListener("click", doCheckIn);
+
+  $("freezeToggleBtn").addEventListener("click", () => {
+    state.frozen = !state.frozen;
+    addLog(state.frozen ? "Vault frozen by owner" : "Vault unfrozen by owner", "Passkey", state.frozen ? "bad" : "ok");
+    render();
+    toast(state.frozen ? "Vault frozen. No payouts can leave." : "Vault unfrozen.");
+  });
+
+  $("depositBtn").addEventListener("click", () => {
+    state.balance += 5000;
+    addLog("Deposited $5,000.00 USDT", "Owner wallet", "ok");
+    render();
+    toast("Added $5,000.00 to confidential balance.");
+  });
+
+  $("triggerBtn").addEventListener("click", () => {
+    if (state.frozen) {
+      addLog("Payout queue blocked: vault is frozen", "Policy guard", "bad");
+      render();
+      return toast("Blocked: vault is frozen by owner.", true);
+    }
+    const lockMs = Math.min(state.timelockSec, 15) * 1000;
+    state.queued = { unlockAt: Date.now() + lockMs };
+    addLog(`Payouts queued (${fmtLock(state.timelockSec)} waiting period)`, "Policy agent", "warn");
+    render();
+    toast("Missed check-in simulated. Payouts are queued under timelock.");
+  });
+
+  function cancelQueue() {
+    if (!state.queued) return toast("No payout is currently queued.");
+    state.queued = null;
+    addLog("Queued execution canceled by owner", "Passkey", "ok");
+    render();
+    toast("Queued payout canceled.");
+  }
+  $("cancelBtn").addEventListener("click", cancelQueue);
+  $("queueCancelInlineBtn").addEventListener("click", cancelQueue);
+
+  $("executeNowBtn").addEventListener("click", () => {
+    if (!state.queued) return;
+    if (state.frozen) return toast("Blocked: vault is frozen.", true);
+    if (Date.now() < state.queued.unlockAt) {
+      const s = Math.ceil((state.queued.unlockAt - Date.now()) / 1000);
+      return toast(`Waiting period still active (${s}s left).`, true);
+    }
+    const paid = state.balance;
+    state.balance = 0;
+    state.queued = null;
+    addLog(`Released ${fmt(paid)} to approved heirs`, "Policy agent", "ok");
+    render();
+    toast("Approved heir payouts released.");
+  });
+
+  $("badAddrBtn").addEventListener("click", () => {
+    addLog("Blocked transfer to unlisted 0xDead...beef", "Policy guard", "bad");
+    render();
+    toast("Rejected: destination is not in the signed heir list.", true);
+  });
+
+  $("addHeirBtn").addEventListener("click", () => {
+    const name = $("newHeirName").value.trim();
+    const addr = $("newHeirAddr").value.trim();
+    const pct = Number($("newHeirShare").value);
+    if (!name || !addr.startsWith("0x") || pct <= 0) {
+      return toast("Enter a name, valid 0x address, and positive share.", true);
+    }
+    state.heirs.push({ name, addr, pct });
+    $("newHeirName").value = "";
+    $("newHeirAddr").value = "";
+    addLog(`Added heir ${name} (${pct}%)`, "Owner wallet", "ok");
+    render();
+    toast("Heir added.");
+  });
+
+  $("savePolicyBtn").addEventListener("click", () => {
+    state.cadenceDays = Number($("policyCadence").value);
+    state.timelockSec = Number($("policyTimelock").value);
+    addLog(`Updated policy (${state.cadenceDays}d cadence, ${fmtLock(state.timelockSec)} delay)`, "Passkey", "ok");
+    render();
+    toast("Policy updated and signed.");
+  });
+
+  $("heirSelector").addEventListener("change", renderHeirView);
+
+  setInterval(() => {
+    if (state.queued) render();
+  }, 1000);
+
+  render();
+</script>
+</body>
+</html>
