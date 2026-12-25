@@ -1792,6 +1792,73 @@
     if (state.queued) render();
   }, 1000);
 
+  // Optional backend auto-sync (uses /api/* when served by src/server.mjs, falls back cleanly on static hosting)
+  let apiMode = null;
+  function hydrateFromServer(payload) {
+    if (!payload || !payload.state) return;
+    const s = payload.state;
+    apiMode = (payload.agent && payload.agent.mode) ? payload.agent.mode : "api";
+    state.balance = Number(s.confidentialBalanceUsdt);
+    state.frozen = Boolean(s.frozen);
+    state.cadenceDays = Math.max(1, Math.round(Number(s.plan.checkInCadenceMs) / 86400000));
+    state.timelockSec = Math.max(1, Math.round(Number(s.plan.timelockMs) / 1000));
+    state.policyHash = s.policyHash;
+    state.owner = s.plan.owner;
+    state.heirs = (s.plan.heirs || []).map(h => ({
+      name: h.label,
+      addr: h.address,
+      pct: Math.round(Number(h.shareBps) / 100)
+    }));
+    const queuedExec = (s.executions || []).find(ex => ex.status === "QUEUED");
+    state.queued = queuedExec ? { unlockAt: queuedExec.releaseAtMs, id: queuedExec.id } : null;
+    if (Array.isArray(s.events) && s.events.length) {
+      state.ledger = s.events.map(ev => ({
+        time: ev.ts ? new Date(ev.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Recent",
+        event: ev.message || ev.type || "Policy event",
+        actor: ev.actor || apiMode,
+        status: (ev.type || "").includes("BLOCK") || (ev.type || "").includes("FREEZE") ? "bad" : ((ev.type || "").includes("QUEUE") ? "warn" : "ok")
+      }));
+    }
+    const dot = document.getElementById("sidebarHash");
+    if (dot) dot.title = "Connected to backend (" + apiMode + ")";
+    render();
+  }
+
+  async function apiCall(endpoint, body) {
+    if (!apiMode) return null;
+    try {
+      const res = await fetch(endpoint, {
+        method: body === undefined ? "GET" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data && data.state) hydrateFromServer(data);
+      return { ok: res.ok, data };
+    } catch {
+      return null;
+    }
+  }
+
+  if (location.protocol.startsWith("http")) {
+    fetch("/api/state").then(r => r.ok ? r.json() : null).then(data => {
+      if (data && data.state) hydrateFromServer(data);
+    }).catch(() => {});
+  }
+
+  // Wrap actions to mirror to backend when running under Node
+  const _origTopCheckIn = () => apiCall("/api/checkin", {});
+  $("topCheckInBtn").addEventListener("click", _origTopCheckIn);
+  $("sidebarCheckInBtn").addEventListener("click", _origTopCheckIn);
+  $("ledgerCheckInBtn").addEventListener("click", _origTopCheckIn);
+  $("depositBtn").addEventListener("click", () => apiCall("/api/deposit", { amountUsdt: 5000 }));
+  $("freezeToggleBtn").addEventListener("click", () => apiCall("/api/freeze", { frozen: state.frozen }));
+  $("triggerBtn").addEventListener("click", () => apiCall("/api/trigger", { useRealClock: false }));
+  $("cancelBtn").addEventListener("click", () => apiCall("/api/cancel", {}));
+  $("queueCancelInlineBtn").addEventListener("click", () => apiCall("/api/cancel", {}));
+  $("executeNowBtn").addEventListener("click", () => apiCall("/api/execute", {}));
+  $("badAddrBtn").addEventListener("click", () => apiCall("/api/trigger", { badDestination: "0xDead00000000000000000000000000000000beef" }));
+
   render();
 </script>
 </body>
