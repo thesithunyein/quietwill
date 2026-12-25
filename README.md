@@ -43,3 +43,15 @@ Open `http://localhost:3099`.
 ## License
 
 MIT
+
+## What Is Live Today
+
+| Component | Status | Notes |
+| --- | --- | --- |
+| Policy leash engine (`src/policy.mjs`) | Live | Hard allowlist, exact `10000` bps math, `timelock_ms`, freeze, cancel, isolated heir views |
+| Vercel serverless backend (`web/api/*`) | Live | `/api/state`, `/api/agent/status`, `/api/agent/policy-payload`, `/api/signature`, `/api/checkin`, `/api/freeze`, `/api/trigger`, `/api/cancel`, `/api/execute`, `/api/heir/:addr` |
+| Owner policy signing (`/app`) | Live | Real MetaMask (`personal_sign`) and WebAuthn device Passkey proof logged to the audit ledger |
+| NEAR Intents `/v1` adapter (`src/agent.mjs`) | Ready | Matches `@near-intents-agent-api/sdk` shape (`confidential: true`, `timelock_ms`, `destinations`); Tidepool testnet compatible via `NEAR_INTENTS_BASE_URL` |
+| Automated CI & tests | Live | `14/14` passing tests on Node 20 and 22 (`npm test`), MIT license |
+| Funded confidential payout execution | Simulation | Runs in clearly labeled `local-policy-simulation` mode until `NEAR_INTENTS_AGENT_API_KEY` is attached |
+

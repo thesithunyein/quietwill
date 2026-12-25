@@ -1,0 +1,8 @@
+{
+  "name": "quietwill-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
