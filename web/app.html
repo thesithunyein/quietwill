@@ -863,6 +863,63 @@
     .main { padding: 20px 16px 40px; }
     .kpi-grid, .controls-grid { grid-template-columns: 1fr; }
   }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .mode-pill.live {
+    background: var(--emerald-soft);
+    border-color: rgba(52,211,153,0.3);
+    color: var(--emerald);
+  }
+  .walkthrough-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .wt-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-right: 4px;
+  }
+  .wt-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .wt-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border-strong); }
+  .wt-btn.done {
+    background: var(--emerald-soft);
+    border-color: rgba(52,211,153,0.32);
+    color: var(--emerald);
+  }
 </style>
 </head>
 <body>
@@ -931,8 +988,9 @@
   <main class="main">
     <div class="topbar">
       <div>
+        <div class="mode-pill" id="modePill"><span class="dot amber" id="modeDot" style="width:6px;height:6px;box-shadow:none;"></span><span id="modePillText">Mode: local-policy-simulation</span></div>
         <h1 id="pageGreeting">Good morning</h1>
-        <p id="pageSub">Your confidential inheritance vault is active and locked to your approved heirs.</p>
+        <p id="pageSub">Policy rules are enforced either way. Live key enables real NEAR Agent API calls.</p>
       </div>
       <div class="topbar-actions">
         <div class="seg-pill" id="roleSwitch">
@@ -946,6 +1004,14 @@
 
     <!-- OVERVIEW TAB -->
     <section class="tab-panel active" id="tab-overview">
+            <div class="walkthrough-strip" id="walkthroughStrip">
+        <span class="wt-label">Guided check</span>
+        <button class="wt-btn" data-wt="policy" id="wt1">1. Policy rules</button>
+        <button class="wt-btn" data-wt="block" id="wt2">2. Block outsider</button>
+        <button class="wt-btn" data-wt="queue" id="wt3">3. Queue payout</button>
+        <button class="wt-btn" data-wt="cancel" id="wt4">4. Cancel payout</button>
+        <button class="wt-btn" data-wt="heir" id="wt5">5. Heir view</button>
+      </div>
       <div class="kpi-grid">
         <div class="card">
           <div class="kpi-head">
@@ -1124,7 +1190,7 @@
             </select>
           </div>
           <div class="field">
-            <label>Waiting period (timelock)</label>
+            <label>Cancelable waiting period</label>
             <select id="policyTimelock">
               <option value="15">15 seconds (fast local test)</option>
               <option value="86400">24 hours</option>
@@ -1318,6 +1384,7 @@
         </span>
       </button>
 
+      <div style="font-size:12px; color:#71717a; margin: 2px 0 8px;">Same policy rules as production. Active mode is shown inside the workspace.</div>
       <div class="trust-foot">
         <span class="dot-s"></span>
         <span>NEAR Intents · Confidential Agents</span>
@@ -1738,7 +1805,7 @@
   });
 
   function cancelQueue() {
-    if (!state.queued) return toast("No payout is currently queued.");
+    if (!state.queued) return toast("No queued payouts. Miss a check-in to start the waiting period.");
     state.queued = null;
     addLog("Queued execution canceled by owner", "Passkey", "ok");
     render();
@@ -1826,6 +1893,7 @@
     }
     const dot = document.getElementById("sidebarHash");
     if (dot) dot.title = "Connected to backend (" + apiMode + ")";
+    updateModePill(apiMode);
     render();
   }
 
@@ -1927,6 +1995,35 @@
       toast("Passkey prompt canceled or unavailable on this origin.", true);
     }
   });
+
+
+  // Update top mode status pill
+  function updateModePill(mode) {
+    const pill = $("modePill");
+    const txt = $("modePillText");
+    const dot = $("modeDot");
+    if (!pill || !txt || !dot) return;
+    if (mode === "live-near-agent-api") {
+      pill.classList.add("live");
+      dot.className = "dot";
+      txt.textContent = "Mode: live NEAR Agent API";
+    } else {
+      pill.classList.remove("live");
+      dot.className = "dot amber";
+      txt.textContent = "Mode: local-policy-simulation";
+    }
+  }
+
+  // Wire 5-step guided check strip
+  function markWt(id) {
+    const b = $(id);
+    if (b) b.classList.add("done");
+  }
+  $("wt1").addEventListener("click", () => { markWt("wt1"); switchTab("policy"); });
+  $("wt2").addEventListener("click", () => { markWt("wt2"); $("badAddrBtn").click(); });
+  $("wt3").addEventListener("click", () => { markWt("wt3"); $("triggerBtn").click(); });
+  $("wt4").addEventListener("click", () => { markWt("wt4"); $("cancelBtn").click(); });
+  $("wt5").addEventListener("click", () => { markWt("wt5"); switchTab("heirview"); });
 
   render();
 </script>
