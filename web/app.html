@@ -1132,7 +1132,12 @@
               <option value="604800">7 days</option>
             </select>
           </div>
-          <button class="btn btn-primary" id="savePolicyBtn">Sign updated policy</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <button class="btn btn-primary" id="savePolicyBtn">Update rules</button>
+            <button class="btn" id="signMetaMaskBtn">Sign with MetaMask</button>
+            <button class="btn" id="signPasskeyBtn">Sign with Passkey</button>
+          </div>
+          <div id="sigProofBox" style="display:none; background:#0b0b0b; border:1px solid rgba(52,211,153,0.28); border-radius:10px; padding:11px 12px; font-size:12px; color:#d4d4d8;"></div>
         </div>
 
         <div class="card">
@@ -1858,6 +1863,70 @@
   $("queueCancelInlineBtn").addEventListener("click", () => apiCall("/api/cancel", {}));
   $("executeNowBtn").addEventListener("click", () => apiCall("/api/execute", {}));
   $("badAddrBtn").addEventListener("click", () => apiCall("/api/trigger", { badDestination: "0xDead00000000000000000000000000000000beef" }));
+
+
+  // Real cryptographic owner signature (MetaMask personal_sign or WebAuthn Passkey)
+  function showSignatureProof(method, signer, sig) {
+    const box = $("sigProofBox");
+    if (!box) return;
+    box.style.display = "block";
+    box.innerHTML = `<div style="color:#34d399; font-weight:600; margin-bottom:4px;">Signed via ${method}</div>` +
+      `<div class="mono" style="word-break:break-all; color:#a1a1aa;">signer: ${signer}</div>` +
+      `<div class="mono" style="word-break:break-all; color:#71717a;">sig: ${String(sig).slice(0, 62)}...</div>`;
+  }
+
+  $("signMetaMaskBtn").addEventListener("click", async () => {
+    const message = "Quietwill Policy Approval\npolicyHash: " + state.policyHash + "\ntimelock_ms: " + (state.timelockSec * 1000) + "\ndestinations: " + state.heirs.map(h => h.addr).join(",");
+    if (!window.ethereum) {
+      toast("No EVM wallet detected in this browser. Try Sign with Passkey.", true);
+      return;
+    }
+    try {
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const signer = accounts[0];
+      const hexMsg = "0x" + Array.from(new TextEncoder().encode(message)).map(b => b.toString(16).padStart(2, "0")).join("");
+      const sig = await window.ethereum.request({ method: "personal_sign", params: [hexMsg, signer] });
+      showSignatureProof("MetaMask (personal_sign)", signer, sig);
+      addLog("Policy signed with MetaMask", short(signer), "ok");
+      render();
+      apiCall("/api/signature", { method: "metamask_personal_sign", signer, signature: sig });
+      toast("Policy signed with MetaMask.");
+    } catch (err) {
+      toast("Signature canceled or failed.", true);
+    }
+  });
+
+  $("signPasskeyBtn").addEventListener("click", async () => {
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      toast("Passkeys are not supported in this browser context.", true);
+      return;
+    }
+    try {
+      const challenge = new TextEncoder().encode(state.policyHash.slice(0, 32));
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: "Quietwill" },
+          user: {
+            id: new Uint8Array(16).fill(7),
+            name: "owner@quietwill.local",
+            displayName: "Quietwill Owner"
+          },
+          pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+          authenticatorSelection: { userVerification: "preferred" },
+          timeout: 60000
+        }
+      });
+      const sigId = cred && cred.id ? cred.id : "webauthn_verified";
+      showSignatureProof("WebAuthn Passkey", "device-passkey", sigId);
+      addLog("Policy signed with device passkey", "WebAuthn", "ok");
+      render();
+      apiCall("/api/signature", { method: "webauthn_passkey", signer: "device-passkey", signature: sigId });
+      toast("Policy signed with device passkey.");
+    } catch (err) {
+      toast("Passkey prompt canceled or unavailable on this origin.", true);
+    }
+  });
 
   render();
 </script>

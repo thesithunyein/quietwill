@@ -154,3 +154,36 @@ test("completes full heir payout after timelock and isolates heir views", () => 
   assert.equal(s.confidentialBalanceMicroUsdt, 0n);
   assert.ok(done[0].txRef && done[1].txRef);
 });
+
+
+import { buildPolicyPayload, prepareOwnerAction, getDepositInfo } from "../src/agent.mjs";
+
+test("buildPolicyPayload outputs confidential NEAR Intents policy shape", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0x1111111111111111111111111111111111111111", label: "Alice", shareBps: 6000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Bob", shareBps: 4000 }
+    ],
+    checkInCadenceMs: 30 * 24 * 60 * 60 * 1000,
+    timelockMs: 15000,
+    initialBalanceMicroUsdt: 1000_000000n
+  });
+  const payload = buildPolicyPayload(s.plan);
+  assert.equal(payload.confidential, true);
+  assert.equal(payload.timelock_ms, 15000);
+  assert.deepEqual(payload.destinations, [
+    "0x1111111111111111111111111111111111111111",
+    "0x2222222222222222222222222222222222222222"
+  ]);
+  const info = getDepositInfo(s.policyHash);
+  assert.equal(info.confidential, true);
+});
+
+test("prepareOwnerAction returns PENDING_SIGNATURE and rejects unknown action", async () => {
+  const prep = await prepareOwnerAction("agent_freeze", { reason: "owner_override" });
+  assert.equal(prep.ok, true);
+  assert.equal(prep.status, "PENDING_SIGNATURE");
+  assert.equal(prep.actionType, "agent_freeze");
+  await assert.rejects(() => prepareOwnerAction("rug_pull", {}));
+});
