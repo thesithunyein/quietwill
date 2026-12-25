@@ -187,3 +187,165 @@ test("prepareOwnerAction returns PENDING_SIGNATURE and rejects unknown action", 
   assert.equal(prep.actionType, "agent_freeze");
   await assert.rejects(() => prepareOwnerAction("rug_pull", {}));
 });
+
+
+test("accepts single heir with 10000 bps", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [{ address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 10000 }],
+    checkInCadenceMs: 86400000,
+    timelockMs: 10000,
+    initialBalanceMicroUsdt: 100_000000n
+  });
+  assert.equal(s.plan.heirs.length, 1);
+});
+
+test("rejects 9999 bps share sum", () => {
+  assert.throws(() => createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 5000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 4999 }
+    ],
+    checkInCadenceMs: 86400000,
+    timelockMs: 10000,
+    initialBalanceMicroUsdt: 100_000000n
+  }));
+});
+
+test("rejects 10001 bps share sum", () => {
+  assert.throws(() => createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 6000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 4001 }
+    ],
+    checkInCadenceMs: 86400000,
+    timelockMs: 10000,
+    initialBalanceMicroUsdt: 100_000000n
+  }));
+});
+
+test("rejects empty heir list", () => {
+  assert.throws(() => createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [],
+    checkInCadenceMs: 86400000,
+    timelockMs: 10000,
+    initialBalanceMicroUsdt: 100_000000n
+  }));
+});
+
+test("rejects zero share bps", () => {
+  assert.throws(() => createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 10000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 0 }
+    ],
+    checkInCadenceMs: 86400000,
+    timelockMs: 10000,
+    initialBalanceMicroUsdt: 100_000000n
+  }));
+});
+
+test("blocks mixed valid + outsider destination list", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 6000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 4000 }
+    ],
+    checkInCadenceMs: 1000,
+    timelockMs: 5000,
+    initialBalanceMicroUsdt: 100_000000n
+  });
+  assert.throws(() => queuePayouts(s, s.lastCheckInMs + 2000, [
+    "0x1111111111111111111111111111111111111111",
+    "0xDead00000000000000000000000000000000beef"
+  ]));
+});
+
+test("timelock boundary blocks at releaseAtMs - 1 and executes at releaseAtMs", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [{ address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 10000 }],
+    checkInCadenceMs: 1000,
+    timelockMs: 5000,
+    initialBalanceMicroUsdt: 250_000000n
+  });
+  const qNow = s.lastCheckInMs + 2000;
+  queuePayouts(s, qNow);
+  const dueAt = s.executions[0].releaseAtMs;
+  assert.throws(() => executeDuePayouts(s, dueAt - 1));
+  const done = executeDuePayouts(s, dueAt);
+  assert.equal(done.length, 1);
+  assert.equal(s.confidentialBalanceMicroUsdt, 0n);
+});
+
+test("unfreeze allows queueing again after prior freeze", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [{ address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 10000 }],
+    checkInCadenceMs: 1000,
+    timelockMs: 5000,
+    initialBalanceMicroUsdt: 100_000000n
+  });
+  setFrozen(s, s.plan.owner, true);
+  assert.throws(() => queuePayouts(s, s.lastCheckInMs + 2000));
+  setFrozen(s, s.plan.owner, false);
+  const q = queuePayouts(s, s.lastCheckInMs + 2000);
+  assert.equal(q.length, 1);
+});
+
+test("getHeirView is case-insensitive and hides sibling heir details", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [
+      { address: "0xAbCd111111111111111111111111111111111111", label: "Maya Lin", shareBps: 6000 },
+      { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 4000 }
+    ],
+    checkInCadenceMs: 1000,
+    timelockMs: 5000,
+    initialBalanceMicroUsdt: 1000_000000n
+  });
+  const view = getHeirView(s, "0xabcd111111111111111111111111111111111111");
+  assert.equal(view.authorized, true);
+  assert.equal(view.heirLabel, "Maya Lin");
+  assert.equal(JSON.stringify(view).includes("Liam"), false);
+  assert.equal(JSON.stringify(view).includes("1000.00"), false);
+});
+
+test("getHeirView denies unlisted wallet without leaking vault data", () => {
+  const s = createState({
+    owner: "0xOwner00000000000000000000000000000000001",
+    heirs: [{ address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 10000 }],
+    checkInCadenceMs: 1000,
+    timelockMs: 5000,
+    initialBalanceMicroUsdt: 500_000000n
+  });
+  const view = getHeirView(s, "0xDead00000000000000000000000000000000beef");
+  assert.equal(view.authorized, false);
+  assert.equal(JSON.stringify(view).includes("Maya"), false);
+  assert.equal(JSON.stringify(view).includes("500"), false);
+});
+
+import { verifyNearConnection, getScheduledExecutions } from "../src/agent.mjs";
+
+test("prepareOwnerAction supports all four documented owner actions", async () => {
+  for (const act of ["agent_freeze", "agent_unfreeze", "execution_cancel", "policy_update"]) {
+    const r = await prepareOwnerAction(act, { test: true });
+    assert.equal(r.ok, true);
+    assert.equal(r.actionType, act);
+  }
+});
+
+test("verifyNearConnection and getScheduledExecutions label simulation fallback honestly", async () => {
+  const conn = await verifyNearConnection();
+  assert.equal(conn.ok, true);
+  assert.equal(conn.mode, "local-policy-simulation");
+  const sched = await getScheduledExecutions();
+  assert.equal(sched.ok, true);
+  assert.equal(sched.mode, "local-policy-simulation");
+  assert.deepEqual(sched.executions, []);
+});

@@ -25,12 +25,12 @@ let lastOwnerSignature = null;
 let state = createState({
   owner: "0xOwner00000000000000000000000000000000001",
   heirs: [
-    { address: "0x1111111111111111111111111111111111111111", label: "Alice (Spouse)", shareBps: 6000 },
-    { address: "0x2222222222222222222222222222222222222222", label: "Bob (Sibling)", shareBps: 4000 }
+    { address: "0x1111111111111111111111111111111111111111", label: "Maya Lin", shareBps: 6000 },
+    { address: "0x2222222222222222222222222222222222222222", label: "Liam Chen", shareBps: 4000 }
   ],
   checkInCadenceMs: 30 * 24 * 60 * 60 * 1000,
   timelockMs: 15 * 1000,
-  initialBalanceMicroUsdt: 5000_000000n
+  initialBalanceMicroUsdt: 25000_000000n
 });
 
 function sendJson(res, code, body) {

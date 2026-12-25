@@ -911,7 +911,7 @@
       </div>
       <div class="hero-checks">
         <span><span class="chk">&#10003;</span> Hard heir allowlist</span>
-        <span><span class="chk">&#10003;</span> Cancelable timelock_ms</span>
+        <span><span class="chk">&#10003;</span> Cancelable cancelable waiting period</span>
         <span><span class="chk">&#10003;</span> Instant owner freeze</span>
       </div>
     </section>
@@ -1095,8 +1095,8 @@
                 <button class="btn btn-sm" id="mmBtn">Use MetaMask</button>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-                <button class="btn btn-sm" data-preset="0x1111111111111111111111111111111111111111">Alice (60%)</button>
-                <button class="btn btn-sm" data-preset="0x2222222222222222222222222222222222222222">Bob (40%)</button>
+                <button class="btn btn-sm" data-preset="0x1111111111111111111111111111111111111111">Maya (60%)</button>
+                <button class="btn btn-sm" data-preset="0x2222222222222222222222222222222222222222">Liam (40%)</button>
                 <button class="btn btn-danger btn-sm" data-preset="0x9999999999999999999999999999999999999999">Stranger (Denied)</button>
               </div>
               <div id="heirResult" class="bento-inner" style="color:var(--muted);font-size:13px">Click "Check my share" to test privacy isolation.</div>
@@ -1108,7 +1108,7 @@
             <div class="pane-head">
               <div>
                 <h2>Timelock queue</h2>
-                <p>Payouts wait for <span class="mono">timelock_ms</span> before release. Cancel any queued payout immediately during the countdown.</p>
+                <p>Payouts wait for <span class="mono">cancelable waiting period</span> before release. Cancel any queued payout immediately during the countdown.</p>
               </div>
               <button class="btn btn-white btn-sm" id="execBtn2">Execute due payouts</button>
             </div>
@@ -1154,7 +1154,7 @@
       <div class="feat">
         <div class="feat-ico" style="background:var(--amber-soft);color:var(--amber);border-color:var(--amber-b)">&#9719;</div>
         <h3>Cancelable timelock</h3>
-        <p>Funds never leave the instant a check-in is missed. Every payout waits for timelock_ms first.</p>
+        <p>Funds never leave the instant a check-in is missed. Every payout waits for cancelable waiting period first.</p>
       </div>
       <div class="feat">
         <div class="feat-ico" style="background:var(--violet-soft);color:var(--violet);border-color:var(--violet-b)">&#9635;</div>
@@ -1270,8 +1270,8 @@
             <text x="60" y="72" text-anchor="middle" fill="#8b8b92" font-size="9" font-family="Plus Jakarta Sans, sans-serif">allocated</text>
           </svg>
           <div style="display:grid;gap:10px;font-size:12.5px">
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--green)"></span><span>Alice (Spouse)</span><strong class="mono" style="margin-left:10px">60%</strong></div>
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--blue)"></span><span>Bob (Sibling)</span><strong class="mono" style="margin-left:10px">40%</strong></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--green)"></span><span>Maya Lin</span><strong class="mono" style="margin-left:10px">60%</strong></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--blue)"></span><span>Liam Chen</span><strong class="mono" style="margin-left:10px">40%</strong></div>
             <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:99px;background:var(--red)"></span><span>Any unlisted address</span><strong class="mono" style="margin-left:10px;color:var(--red)">0%</strong></div>
           </div>
         </div>
@@ -1282,7 +1282,7 @@
     <div class="marquee-wrap" aria-label="Quietwill capabilities">
       <div class="marquee-track">
         <span class="m-pill">&#128274; Hard heir allowlist</span>
-        <span class="m-pill">&#9719; Cancelable timelock_ms</span>
+        <span class="m-pill">&#9719; Cancelable cancelable waiting period</span>
         <span class="m-pill">&#10052; Instant owner freeze</span>
         <span class="m-pill">&#9919; Passkey-signed policy</span>
         <span class="m-pill">&#128065; Per-heir private views</span>
@@ -1290,7 +1290,7 @@
         <span class="m-pill">&#128737; TDX-ready architecture</span>
         <span class="m-pill">&#128179; Confidential BSC USDT</span>
         <span class="m-pill">&#128274; Hard heir allowlist</span>
-        <span class="m-pill">&#9719; Cancelable timelock_ms</span>
+        <span class="m-pill">&#9719; Cancelable cancelable waiting period</span>
         <span class="m-pill">&#10052; Instant owner freeze</span>
         <span class="m-pill">&#9919; Passkey-signed policy</span>
         <span class="m-pill">&#128065; Per-heir private views</span>
@@ -1367,11 +1367,11 @@
           <div style="font-size:11px;color:var(--dim);margin-top:6px">Protected balance</div>
           <div style="font-size:24px;font-weight:700;letter-spacing:-0.03em;margin-bottom:10px" id="phBal">$5,000.00</div>
           <div class="phone-card">
-            <div class="phone-row"><span>Alice (Spouse)</span><span style="color:var(--green);font-weight:600">60%</span></div>
+            <div class="phone-row"><span>Maya Lin</span><span style="color:var(--green);font-weight:600">60%</span></div>
             <div style="font-size:15px;font-weight:700;margin-top:4px">$3,000.00</div>
           </div>
           <div class="phone-card">
-            <div class="phone-row"><span>Bob (Sibling)</span><span style="color:var(--blue);font-weight:600">40%</span></div>
+            <div class="phone-row"><span>Liam Chen</span><span style="color:var(--blue);font-weight:600">40%</span></div>
             <div style="font-size:15px;font-weight:700;margin-top:4px">$2,000.00</div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;font-size:9.5px;text-align:center;color:var(--muted)">
@@ -1414,7 +1414,7 @@
       <div>
         <div class="eyebrow">Questions</div>
         <h2 style="font-size:clamp(30px,4.2vw,44px);font-weight:700;letter-spacing:-0.035em;line-height:1.08;margin:0 0 14px">Good to know.</h2>
-        <p style="font-size:14.5px;color:var(--muted);line-height:1.6;margin:0">Still curious? Click "Simulate Miss &amp; Queue" above and try canceling or looking up Alice, Bob, and Stranger in Heir View.</p>
+        <p style="font-size:14.5px;color:var(--muted);line-height:1.6;margin:0">Still curious? Click "Simulate Miss &amp; Queue" above and try canceling or looking up Maya, Liam, and Stranger in Heir View.</p>
       </div>
       <div class="faq-list">
         <div class="faq-item open">
@@ -1449,6 +1449,7 @@
       <div class="footer-col">
         <h4>Product</h4>
         <a href="/app">Open the app</a>
+        <a href="/api/agent/policy-payload">Live API JSON</a>
         <a href="#features">Features</a>
         <a href="#policy">Policy rules</a>
         <a href="#faq">FAQ</a>
@@ -1652,7 +1653,7 @@
       catch (e) { toast(e.message, true); }
     };
     document.getElementById("triggerBtn").onclick = async () => {
-      try { render(await api("/api/trigger", { method: "POST", body: JSON.stringify({}) })); switchTab("executions"); toast("Heir payouts queued under timelock_ms"); }
+      try { render(await api("/api/trigger", { method: "POST", body: JSON.stringify({}) })); switchTab("executions"); toast("Heir payouts queued under cancelable waiting period"); }
       catch (e) { toast(e.message, true); }
     };
     document.getElementById("rogueBtn").onclick = async () => {

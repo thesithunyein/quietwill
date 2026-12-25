@@ -28,9 +28,9 @@ Open `http://localhost:3099`.
 
 1. Open **Owner Control**: confirm `ACTIVE` status, confidential balance, and `policyHash`.
 2. Click **Test Rogue Destination (Blocked)**: confirms `ALLOWLIST_VIOLATION` stops any non-heir payout.
-3. Click **Simulate Miss & Queue Payouts**: queues Alice (60%) and Bob (40%) under `15s` `timelock_ms`.
+3. Click **Simulate Miss & Queue Payouts**: queues Maya Lin (60%) and Liam Chen (40%) under `15s` `timelock_ms`.
 4. Click **Cancel** on one queued payout during the countdown (proves owner override), **or** wait 15s and click **Execute Due Payouts**.
-5. Open **Heir Private View**: check **Alice (60%)**, **Bob (40%)**, and **Stranger (Denied)** to verify per-heir privacy isolation.
+5. Open **Heir Private View**: check **Maya Lin (60%)**, **Liam Chen (40%)**, and **Stranger (Denied)** to verify per-heir privacy isolation.
 
 ## Private vs Public Matrix
 
@@ -55,3 +55,10 @@ MIT
 | Automated CI & tests | Live | `14/14` passing tests on Node 20 and 22 (`npm test`), MIT license |
 | Funded confidential payout execution | Simulation | Runs in clearly labeled `local-policy-simulation` mode until `NEAR_INTENTS_AGENT_API_KEY` is attached |
 
+## Threat Model & Guarantees
+
+- **Compromised agent key**: Cannot redirect funds outside the owner-signed heir allowlist.
+- **Unlisted destination**: Rejected immediately before queueing or executing any payout.
+- **Accidental missed check-in**: Enforces a cancelable waiting period (`timelock_ms`) so the owner can cancel or freeze before release.
+- **Curious heir**: `getHeirView` returns only the matching heir's own share and hides sibling heirs and total vault balance.
+- **Honest gap**: Durable storage (KV/DB) and a funded mainnet/Tidepool Agent API key are not attached to the public sample deployment yet.

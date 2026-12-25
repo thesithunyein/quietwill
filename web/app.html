@@ -1019,6 +1019,14 @@
     padding: 5px 10px;
     font-size: 11px;
   }
+
+  .card { overflow-x: auto; }
+  .mono { word-break: break-all; }
+  .wt-btn.current {
+    border-color: rgba(255,255,255,0.35);
+    color: var(--text);
+    background: var(--surface-3);
+  }
 </style>
 </head>
 <body>
@@ -1087,7 +1095,7 @@
   <main class="main">
     <div class="topbar">
       <div>
-        <div class="mode-pill" id="modePill"><span class="dot amber" id="modeDot" style="width:6px;height:6px;box-shadow:none;"></span><span id="modePillText">Mode: local-policy-simulation</span></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><a id="apiLiveBadge" href="/api/agent/policy-payload" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.28);color:#34d399;font-size:11.5px;font-weight:600;">API live JSON &#8599;</a><div class="mode-pill" id="modePill" style="margin-bottom:0;"><span class="dot amber" id="modeDot" style="width:6px;height:6px;box-shadow:none;"></span><span id="modePillText">Mode: local-policy-simulation</span></div></div>
         <h1 id="pageGreeting">Good morning</h1>
         <p id="pageSub">Policy rules are enforced either way. Live key enables real NEAR Agent API calls.</p>
       </div>
@@ -1306,6 +1314,10 @@
         </div>
 
         <div class="card">
+          <div id="policySummaryCard" style="background:#0b0b0b; border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:var(--text-muted); line-height:1.55;">
+            <div style="color:var(--text); font-weight:600; margin-bottom:4px;">Plain-English rules</div>
+            <div id="policySummaryText">Only listed heirs can receive funds. Any payout waits for the cancelable delay, and you can freeze or cancel at any time.</div>
+          </div>
           <div class="card-title" style="margin-bottom:4px;">Signed policy payload</div>
           <div class="card-sub" style="margin-bottom:14px;">Exact constraints enforced on every payout attempt.</div>
           <pre class="code-box" id="policyJson"></pre>
@@ -1351,6 +1363,7 @@
           <label>Select signed-in wallet</label>
           <select id="heirSelector"></select>
         </div>
+        <button class="btn btn-sm btn-danger" id="checkStrangerBtn" type="button" style="margin-bottom:8px;">Check unlisted wallet (denied)</button>
         <div id="heirResultCard" style="margin-top:14px; background:var(--surface-2); border:1px solid var(--border); border-radius:16px; padding:20px;"></div>
       </div>
     </section>
@@ -1755,6 +1768,7 @@
       allocations_bps: state.heirs.map(h => ({ label: h.name, bps: Math.round(h.pct * 100) }))
     };
     $("policyJson").textContent = JSON.stringify(payload, null, 2);
+    if (typeof updatePlainPolicySummary === "function") updatePlainPolicySummary();
 
     // Ledger
     $("ledgerBody").innerHTML = state.ledger.map(item => `
@@ -2124,6 +2138,21 @@
   $("wt4").addEventListener("click", () => { markWt("wt4"); $("cancelBtn").click(); });
   $("wt5").addEventListener("click", () => { markWt("wt5"); switchTab("heirview"); });
 
+
+  $("checkStrangerBtn").addEventListener("click", () => {
+    $("heirSelector").value = "outsider";
+    renderHeirView();
+    toast("Unlisted wallet denied. No estate data disclosed.", true);
+  });
+
+  function updatePlainPolicySummary() {
+    const el = $("policySummaryText");
+    if (!el) return;
+    const names = state.heirs.map(h => `${h.name} (${h.pct}%)`).join(", ");
+    el.textContent = `Allowed recipients: ${names}. Check-in every ${state.cadenceDays} days. Cancelable waiting period: ${fmtLock(state.timelockSec)}. Owner can freeze or cancel before funds leave.`;
+  }
+
+  updatePlainPolicySummary();
   render();
 </script>
 </body>
