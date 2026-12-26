@@ -1,7 +1,7 @@
 {
   "name": "quietwill",
   "version": "0.1.0",
-  "description": "Confidential inheritance agent on NEAR Intents with hard heir allowlists, timelock_ms, freeze, and per-heir private views.",
+  "description": "Confidential inheritance agent on NEAR Intents with owner-signed policy leash, allowlist, timelock, freeze/cancel, and isolated per-heir views.",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -10,5 +10,19 @@
   },
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "homepage": "https://quietwill-web.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thesithunyein/quietwill.git"
+  },
+  "keywords": [
+    "near-intents",
+    "confidential-agents",
+    "privacy",
+    "inheritance",
+    "webauthn",
+    "passkey",
+    "timelock"
+  ]
 }
