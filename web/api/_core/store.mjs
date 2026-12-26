@@ -1,5 +1,5 @@
 import { createState, serializeOwnerState } from "./policy.mjs";
-import { getDepositInfo, buildPolicyPayload } from "./agent.mjs";
+import { getDepositInfo, buildPolicyPayload, getStatusSummary } from "./agent.mjs";
 
 const KV_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").replace(/\/+$/, "");
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
@@ -107,6 +107,7 @@ export function fullPayload() {
   return {
     runtime: "vercel-serverless",
     storage: getStorageMode(),
+    statusSummary: getStatusSummary(),
     agent: getDepositInfo(state.policyHash),
     ownerSignature: lastOwnerSignature,
     ownerAction: lastOwnerAction,

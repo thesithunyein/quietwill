@@ -162,3 +162,33 @@ export async function prepareOwnerAction(actionType, payload = {}) {
   });
   return { ...res, actionType };
 }
+
+export function getStatusSummary() {
+  const hasKey = Boolean(API_KEY);
+  const hasAgentId = Boolean(AGENT_ID);
+  if (hasKey && hasAgentId) {
+    return {
+      mode: "live-near-agent-api",
+      executionMode: "live-agent-scoped",
+      agentConfigured: true,
+      label: "Mode: live NEAR Agent API (agent active)",
+      sublabel: "Live official API key and agent ID active."
+    };
+  }
+  if (hasKey) {
+    return {
+      mode: "live-near-agent-api",
+      executionMode: "network-live-payouts-simulated",
+      agentConfigured: false,
+      label: "Mode: live NEAR Agent API (network)",
+      sublabel: "Agent not configured; payouts remain simulated."
+    };
+  }
+  return {
+    mode: "local-policy-simulation",
+    executionMode: "local-simulation",
+    agentConfigured: false,
+    label: "Mode: local-policy-simulation",
+    sublabel: "Policy rules are enforced locally until an API key is attached."
+  };
+}

@@ -2010,7 +2010,7 @@
     }
     const dot = document.getElementById("sidebarHash");
     if (dot) dot.title = "Connected to backend (" + apiMode + ")";
-    updateModePill(apiMode);
+    updateModePill(apiMode, payload.statusSummary || null);
     render();
   }
 
@@ -2115,19 +2115,30 @@
 
 
   // Update top mode status pill
-  function updateModePill(mode) {
+  function updateModePill(mode, info) {
     const pill = $("modePill");
     const txt = $("modePillText");
     const dot = $("modeDot");
+    const sub = $("pageSub");
     if (!pill || !txt || !dot) return;
     if (mode === "live-near-agent-api") {
       pill.classList.add("live");
       dot.className = "dot";
-      txt.textContent = "Mode: live NEAR Agent API";
+      if (info && info.label) {
+        txt.textContent = info.label;
+      } else if (info && info.agentConfigured) {
+        txt.textContent = "Mode: live NEAR Agent API (agent active)";
+      } else {
+        txt.textContent = "Mode: live NEAR Agent API (network) · payouts simulated";
+      }
+      if (sub && info && info.sublabel) {
+        sub.textContent = info.sublabel;
+      }
     } else {
       pill.classList.remove("live");
       dot.className = "dot amber";
       txt.textContent = "Mode: local-policy-simulation";
+      if (sub) sub.textContent = "Policy rules are enforced either way. Live key enables real NEAR Agent API calls.";
     }
   }
 
@@ -2168,7 +2179,7 @@
     fetch("/api/agent/status").then(r => r.ok ? r.json() : null).then(d => {
       if (d) {
         el.textContent = JSON.stringify(d, null, 2);
-        if (d.mode) updateModePill(d.mode);
+        if (d.mode) updateModePill(d.mode, { label: d.statusLabel, sublabel: d.statusNote, agentConfigured: d.agentConfigured });
       }
     }).catch(() => {
       el.textContent = JSON.stringify({ mode: "browser-only-fallback" }, null, 2);

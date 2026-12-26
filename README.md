@@ -46,14 +46,15 @@ MIT
 
 ## What Is Live Today
 
-| Component | Status | Notes |
+| Component | Status | Verified Details |
 | --- | --- | --- |
-| Policy leash engine (`src/policy.mjs`) | Live | Hard allowlist, exact `10000` bps math, `timelock_ms`, freeze, cancel, isolated heir views |
-| Vercel serverless backend (`web/api/*`) | Live | `/api/state`, `/api/agent/status`, `/api/agent/policy-payload`, `/api/signature`, `/api/checkin`, `/api/freeze`, `/api/trigger`, `/api/cancel`, `/api/execute`, `/api/heir/:addr` |
-| Owner policy signing (`/app`) | Live | Real MetaMask (`personal_sign`) and WebAuthn device Passkey proof logged to the audit ledger |
-| NEAR Intents `/v1` adapter (`src/agent.mjs`) | Ready | Matches `@near-intents-agent-api/sdk` shape (`confidential: true`, `timelock_ms`, `destinations`); Tidepool testnet compatible via `NEAR_INTENTS_BASE_URL` |
-| Automated CI & tests | Live | `14/14` passing tests on Node 20 and 22 (`npm test`), MIT license |
-| Funded confidential payout execution | Simulation | Runs in clearly labeled `local-policy-simulation` mode until `NEAR_INTENTS_AGENT_API_KEY` is attached |
+| Official NEAR Intents Agent API | Live (network) | `GET /api/agent/status` hits `https://api.agentsonintents.com/v1/network` (`HTTP 200`, `outlayer.near`, `mainnet`, `one_click`/`custody`/`near` operational, `supported_owner_types: ["near", "passkey"]`) |
+| Policy leash engine (`src/policy.mjs`) | Live | Hard allowlist, exact `10000` bps math, cancelable waiting period, freeze, cancel, isolated per-heir views |
+| Vercel serverless backend (`web/api/*`) | Live | 11 routes including unified status truth table across `/api/agent/status` and `/api/agent/policy-payload` |
+| Owner policy signing (`/app`) | Live | WebAuthn Passkey & MetaMask `personal_sign` bound to `prepareOwnerAction("policy_update")` with collapsible raw API response inspector |
+| Automated CI & tests | Live | **`28/28` passing tests** on Node 20 and 22 (`npm test`), MIT license |
+| Agent ID (`NEAR_INTENTS_AGENT_ID`) | Pending | Not yet attached; scheduled execution queries and funded mainnet payouts remain honestly labeled as simulated |
+| Durable storage (`KV_REST_API_URL`) | Adapter ready | Upstash Redis / Vercel KV REST adapter built and wired; currently `storage: "memory-ephemeral"` until env vars are added |
 
 ## Threat Model & Guarantees
 
