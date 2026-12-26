@@ -349,3 +349,22 @@ test("verifyNearConnection and getScheduledExecutions label simulation fallback 
   assert.equal(sched.mode, "local-policy-simulation");
   assert.deepEqual(sched.executions, []);
 });
+
+import { getProviderKind } from "../src/agent.mjs";
+import { getStorageMode } from "../web/api/_core/store.mjs";
+
+test("getProviderKind and getStorageMode label local defaults honestly", () => {
+  assert.equal(getProviderKind(), "local-simulation");
+  assert.equal(getStorageMode(), "memory-ephemeral");
+});
+
+test("prepareOwnerAction binds owner signature metadata into envelope", async () => {
+  const prep = await prepareOwnerAction("policy_update", {
+    policyHash: "0xabc123",
+    signer: "0x1111111111111111111111111111111111111111",
+    signature: "0xsig_demo"
+  });
+  assert.equal(prep.ok, true);
+  assert.equal(prep.actionType, "policy_update");
+  assert.equal(prep.payload.signature, "0xsig_demo");
+});

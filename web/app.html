@@ -1321,6 +1321,10 @@
           <div class="card-title" style="margin-bottom:4px;">Signed policy payload</div>
           <div class="card-sub" style="margin-bottom:14px;">Exact constraints enforced on every payout attempt.</div>
           <pre class="code-box" id="policyJson"></pre>
+          <details id="liveApiInspector" style="margin-top:12px; background:#0b0b0b; border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+            <summary style="cursor:pointer; font-size:12px; font-weight:600; color:#a1a1aa;">Raw live API response (status, storage &amp; owner action)</summary>
+            <pre class="code-box" id="liveApiJson" style="margin-top:10px; border:0; padding:0; max-height:220px; overflow:auto;">Loading /api/agent/status...</pre>
+          </details>
         </div>
       </div>
     </section>
@@ -2070,7 +2074,7 @@
       showSignatureProof("MetaMask (personal_sign)", signer, sig);
       addLog("Policy signed with MetaMask", short(signer), "ok");
       render();
-      apiCall("/api/signature", { method: "metamask_personal_sign", signer, signature: sig });
+      apiCall("/api/signature", { method: "metamask_personal_sign", signer, signature: sig }).then(r => { if (r && r.data) { refreshLiveApiInspector({ ownerSignature: r.data.ownerSignature, ownerAction: r.data.ownerAction, storage: r.data.storage }); const det = $("liveApiInspector"); if (det) det.open = true; } });
       toast("Policy signed with MetaMask.");
     } catch (err) {
       toast("Signature canceled or failed.", true);
@@ -2102,7 +2106,7 @@
       showSignatureProof("WebAuthn Passkey", "device-passkey", sigId);
       addLog("Policy signed with device passkey", "WebAuthn", "ok");
       render();
-      apiCall("/api/signature", { method: "webauthn_passkey", signer: "device-passkey", signature: sigId });
+      apiCall("/api/signature", { method: "webauthn_passkey", signer: "device-passkey", signature: sigId }).then(r => { if (r && r.data) { refreshLiveApiInspector({ ownerSignature: r.data.ownerSignature, ownerAction: r.data.ownerAction, storage: r.data.storage }); const det = $("liveApiInspector"); if (det) det.open = true; } });
       toast("Policy signed with device passkey.");
     } catch (err) {
       toast("Passkey prompt canceled or unavailable on this origin.", true);
@@ -2151,6 +2155,26 @@
     const names = state.heirs.map(h => `${h.name} (${h.pct}%)`).join(", ");
     el.textContent = `Allowed recipients: ${names}. Check-in every ${state.cadenceDays} days. Cancelable waiting period: ${fmtLock(state.timelockSec)}. Owner can freeze or cancel before funds leave.`;
   }
+
+
+  // Fetch live /api/agent/status into collapsible inspector
+  function refreshLiveApiInspector(extra) {
+    const el = $("liveApiJson");
+    if (!el) return;
+    if (extra) {
+      el.textContent = JSON.stringify(extra, null, 2);
+      return;
+    }
+    fetch("/api/agent/status").then(r => r.ok ? r.json() : null).then(d => {
+      if (d) {
+        el.textContent = JSON.stringify(d, null, 2);
+        if (d.mode) updateModePill(d.mode);
+      }
+    }).catch(() => {
+      el.textContent = JSON.stringify({ mode: "browser-only-fallback" }, null, 2);
+    });
+  }
+  refreshLiveApiInspector();
 
   updatePlainPolicySummary();
   render();
